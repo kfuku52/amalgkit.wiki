@@ -1,3 +1,5 @@
+--WORK IN PROGRESS--
+
 ## Overview
 
 `amalgkit getfastq` is intended to do two things: Retrieving SRA data and quality improvement of that data via adapter trimming programs such as [fastp](https://github.com/OpenGene/fastp). 
