@@ -1,7 +1,10 @@
   * [Home](./Home)
   * [Amalgkit metadata](./Amalgkit-metadata)
-      * [Amalgkit metadata requirements](./Amalgkit-metadata-requirements)
+      * [requirements](./Amalgkit-metadata-requirements)
   * [Amalgkit getfastq](./Amalgkit-getfastq)
-  * [Amalgkit quant](./Amalgkit-quant)
+      * [requirements](./Amalgkit-getfastq-requirements)
+  * [Amalgkit quant](./Amalgkit-quant)\
+      * [requirements](./Amalgkit-quant-requirements)
   * [Amalgkit curate](./Amalgkit-curate)
+      * [curate](./Amalgkit-getfastq-requirements)
   * [Utilities](./Utilities)
