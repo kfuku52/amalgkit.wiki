@@ -1,3 +1,4 @@
+--WORK IN PROGRESS--
 ## Overview
 `Amalgkit quant` will run `kallisto` to quantify transcriptome data downloaded from the SRA. An index based on a transcriptome or genome assembly is required for this. When supplying an ID, amalgkit will look for a matching foldername in the working directory and check, if there are any fastq files inside. `Amalgkit` will automatically identify single-end or paired-end reads and run `kallisto` accordingly.
 
