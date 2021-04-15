@@ -3,7 +3,7 @@
       * [requirements](./Amalgkit-metadata-requirements)
   * [Amalgkit getfastq](./Amalgkit-getfastq)
       * [requirements](./Amalgkit-getfastq-requirements)
-  * [Amalgkit quant](./Amalgkit-quant)\
+  * [Amalgkit quant](./Amalgkit-quant)
       * [requirements](./Amalgkit-quant-requirements)
   * [Amalgkit curate](./Amalgkit-curate)
       * [curate](./Amalgkit-getfastq-requirements)
