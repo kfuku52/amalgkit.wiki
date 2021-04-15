@@ -1,6 +1,6 @@
   * [Home](./Home)
   * [Amalgkit metadata](./Amalgkit-metadata)
-    *[Amalgkit metadata requirements](./Amalgkit-metadata-requirements)
+      * [Amalgkit metadata requirements](./Amalgkit-metadata-requirements)
   * [Amalgkit getfastq](./Amalgkit-getfastq)
   * [Amalgkit quant](./Amalgkit-quant)
   * [Amalgkit curate](./Amalgkit-curate)
