@@ -6,7 +6,7 @@
 `amalgkit quant --work_dir ./ --id SRR1772146 --ref ./Index/Brassica_rapa.idx`
 
 ## Index building
-`amalgkit quant --index ./Index/Brassica_rapa --ref Brassica_rapa_genome_or_transcriptome.fasta
+`amalgkit quant --index ./Index/Brassica_rapa --ref Brassica_rapa_genome_or_transcriptome.fasta`
 
 ## Batch mode
 `amalgkit quant --work_dir ./ --metadata metadata.tsv --ref ./Index/Brassica_rapa.idx --batch 1`
