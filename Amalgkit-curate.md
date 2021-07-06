@@ -1,5 +1,3 @@
--- WORK IN PROGRESS --
-
 ## Overview
 `Amalgkit curate` is taking quantified transcriptomic data from multiple samples and multiple sources/bioprojects and tries to remove certain biases and outliers, while keeping the biological signal intact. Ideally, the end result will be a normalized dataset, ready for downstream analysis. It uses Surrogate Variable Removal (SVA) to accomplish this. 
 A couple of input files have to be prepared:
@@ -47,4 +45,30 @@ Arabidopsis thaliana | root | roots |   |   | Ten-day-old | Control, biologica
 
 
 ## Output
+```
+curate
+├── metadata.tsv
+├── plots
+│   ├── Arabidopsis_thaliana.0.original.pdf
+│   ├── Arabidopsis_thaliana.0.original.sva.pdf
+│   ├── Arabidopsis_thaliana.1.mapping_cutoff.pdf
+│   ├── Arabidopsis_thaliana.1.mapping_cutoff.sva.pdf
+│   ├── Arabidopsis_thaliana.16.correlation_cutoff.pdf
+│   └── Arabidopsis_thaliana.16.correlation_cutoff.sva.pdf
+├── rdata
+│   ├── Arabidopsis_thaliana.sva.0.RData
+│   ├── Arabidopsis_thaliana.sva.1.RData
+│   └── Arabidopsis_thaliana.sva.16.RData
+└── tables
+    ├── Arabidopsis_thaliana.0.original.sva.r2.tsv
+    ├── Arabidopsis_thaliana.1.mapping_cutoff.sva.r2.tsv
+    ├── Arabidopsis_thaliana.16.correlation_cutoff.sva.r2.tsv
+    ├── Arabidopsis_thaliana.sra.tsv
+    ├── Arabidopsis_thaliana.tau.tsv
+    ├── Arabidopsis_thaliana.tc.tsv (Expression levels. Outliers are removed. SVA is applied.)
+    ├── Arabidopsis_thaliana.tissue.mean.tsv
+    ├── Arabidopsis_thaliana.uncorrected.tc.tsv (Expression levels. Outliers are removed. SVA isn't applied.)
+    └── Arabidopsis_thaliana.uncorrected.tissue.mean.tsv
+```
+
 ## Advanced options
