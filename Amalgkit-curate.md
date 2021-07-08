@@ -5,7 +5,7 @@ A couple of input files have to be prepared:
 - metadata as supplied by `amalkgit metadata` or `amalgkit quant`
 
 Broad overview of `amalgkit` and `amalgkit curate` (blue) workflow and example dataset:
-<img width="1119" alt="Screenshot 2021-04-15 at 12 13 56" src="https://user-images.githubusercontent.com/26280235/114856505-7ae89080-9de7-11eb-887f-198ed1c3b809.png">
+<img width="1633" alt="Screenshot 2021-07-08 at 16 48 29" src="https://user-images.githubusercontent.com/26280235/124943094-7b6e7d00-e00c-11eb-8529-ecef703156c4.png">
 
 
 ## Usage
