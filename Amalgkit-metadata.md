@@ -68,6 +68,7 @@ If you ran `amalgkit metadata` and got a `metadata.tsv` you would like to expand
 ```
 amalgkit integrate --fastq_dir /PATH/TO/FASTQ/DIRECTORY/ --out_dir /WORKING/DIRECTORY/ --metadata /PATH/TO/metadata.tsv
 ```
+## local fastq file directory structure
 
 `fastq` files inside the `fastq_dir` folder should not be in subdirectories and paired-end samples should be indicated by `_1` and `_2` suffixes for a pair, like this:
 
