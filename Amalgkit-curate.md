@@ -9,14 +9,15 @@ Broad overview of `amalgkit` and `amalgkit curate` (blue) workflow and example d
 
 
 ## Usage
-    `amalgkit curate --work_dir ./ --infile ./Arabidopsis_thaliana_raw_counts.tsv --eff_len_file ./Arabidopsis_thaliana_eff_length.tsv --metafile ./metadata.tsv --norm fpkm --tissues "leaf flower root"` 
+   ```
+amalgkit curate --out_dir /PATH/TO/WORKING/DIR/ --metadata /PATH/TO/metadata.tsv --input_dir /PATH/TO/EXPRESSION/DATA/DIR/--norm log2p1-fpkm 
+``` 
 
 ## Input files
 
 ### Expression Data
 Formatting of the input files and curating of the metadata file is crucial for `amalgkit curate` to work. Expression data should follow this 
 general format:
-
   | SAMPLE-ID-1 | SAMPLE-ID-2 | SAMPLE-ID-3 | SAMPLE-ID-4
 -- | -- | -- | -- | --
 Gene 1 | 0 | 2 | 103 | 1
@@ -25,13 +26,13 @@ Gene 3 | 32 | 89 | 98 | 290
 Gene 4 | … | … | … | …
 
 SAMPLE-ID needs to match an entry in the `run` column of the metadata sheet (usually an SRA run accession). 
-
-In case the expression data are raw counts, an additional file containing the effective gene lengths should also be supplied. This file should follow the same format, just with gene lengths instead of raw counts. The order of columns and rows don't need to be identical, but any gene of any sample should have a pendant in the raw count file as well as the gene length file.
+All files need to be sorted and named by species. I.e. all _Mus musculus_ samples should be in `Mus_musculus.tsv`.
+If you ran `amalgkit merge`, this should be automatically generated from `amalgkit quant` output.
 
 ### Metadata
-The metadata put out by `amalgkit metadata` or `amalgkit quant` is already in the correct format, but some curation may be still required.
+The metadata put out by `amalgkit metadata` or `amalgkit integrate` is already in the correct format, but some curation may be still required.
 
-The main adjustment is unification of the `tissue` and `scientific_name` column. In the example below, `tissue_original` contains the values originally put out by `amalgkit metadata`. These can contain typos, variants or more specific description of a given tissue and should be unified into the same value in the `tissue` column. For example "Leaf" and "young leaves" should both have the value "leaf" in the tissue column, if they are meant to be in the same group for normalization. In the same way "Roots" and "roots" should have a single value, like "root" or "roots". These values should be the same that are given in the `--tissues` option of `amalgkit curate`
+The main adjustment is unification of the `curate_group` and `scientific_name` column. In the example below, `curate_group_original` contains the values originally put out by `amalgkit metadata`. These can contain typos, variants or more specific description of a given tissue and should be unified into the same value in the `tissue` column. For example "Leaf" and "young leaves" should both have the value "leaf" in the tissue column, if they are meant to be in the same group for normalization. In the same way "Roots" and "roots" should have a single value, like "root" or "roots". These values should be the same that are given in the `--tissues` option of `amalgkit curate`
 
 The same goes for `scientific_name`. Sometimes there are typos or subspecies in this in this column, which should be uniform if they are meant to be in the same group for analysis.
 
@@ -71,4 +72,4 @@ curate
     └── Arabidopsis_thaliana.uncorrected.tissue.mean.tsv
 ```
 
-## Advanced options
+## individual species and parallel processing with --batch on computer clusters
