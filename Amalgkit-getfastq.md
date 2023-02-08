@@ -43,10 +43,14 @@ If you are using a mixed SRA and local fastq metadata.tsv, you will need the ema
 
 ## individual sample acquisition and parallel processing with --batch
 
-`--batch` is used in multiple `amalgkit` modules and works fairly straight forward. The argument takes integer numbers, where the number indicates the `nth` row of the metadata.tsv.
-So `amalgkit getfastq --metadata /PATH/TO/metadata.tsv --batch 3` will process the third sample in the metadata.tsv `--batch 1` the first, `--batch 28` the 28th and so on.
+`--batch` is used in multiple `amalgkit` modules and works fairly straight forward: The argument takes integer numbers, where the number indicates the `nth` row of the metadata.tsv.
+So 
 
-This is intended to be used in combination with an array job on a computer cluster. A `SLURM` `sbatch` command could look like this:
+```amalgkit getfastq --metadata /PATH/TO/metadata.tsv --batch 3```
+
+will process the third sample in the metadata.tsv `--batch 1` the first, `--batch 28` the 28th and so on.
+
+This is intended to be used in combination with an array job on a computer cluster. For example, a `SLURM` `sbatch` command could look like this:
 
 ```
 #!/bin/bash
