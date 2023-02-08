@@ -9,6 +9,7 @@ Minimum options to download samples from the SRA are just a metadata.tsv from ei
 
 If there already is a `/metadata/metadata.tsv` in the same working directory you are running `amalgkit getfastq` in (which is the standard output of `amalgkit metadata` and `amalgkit integrate`), `amalgkit` will recognise that automatically and you do not need to specify `--metadata`.
 
+This will go through the whole metadata.tsv and process each sample one by one. If you have access to a computer cluster, have a look at this chapter.
 ## Download options
 ### cloud options
 Recently, the SRA made the option for retrieving fastq files from different cloud services available. `amalgkit` uses `wget` to retrieve a list of samples taking from the metadata.tsv. This is the faster and preferred download option. Currently, there are three cloud storage services to retrieve samples from: Amazon (AWS), Google (GCP) and NCBI itself.
@@ -39,3 +40,19 @@ The command is identical to the one including downloads, except an email adress 
 `amalgkit getfastq --metadata /PATH/TO/metadata.tsv`
 
 If you are using a mixed SRA and local fastq metadata.tsv, you will need the email again. `amalgkit` will download and process SRA samples, and local fastq files will just be processed with fastp.
+
+## individual sample acquisition and parallel processing with --batch
+
+`--batch` is used in multiple `amalgkit` modules and works fairly straight forward. The argument takes integer numbers, where the number indicates the `nth` row of the metadata.tsv.
+So `amalgkit getfastq --metadata /PATH/TO/metadata.tsv --batch 3` will process the third sample in the metadata.tsv `--batch 1` the first, `--batch 28` the 28th and so on.
+
+This is intended to be used in combination with an array job on a computer cluster. A `SLURM` `sbatch` command could look like this:
+
+```
+#!/bin/bash
+#SBATCH --cpus-per-task=2
+#SBATCH --array=1-3
+
+amalgkit getfastq -e abc@abc.com --aws yes --ncbi yes --threads $SLURM_CPUS_PER_TASK -w /home/amalgkit/ --metadata PATH/TO/metadata.tsv --batch $SLURM_ARRAY_TASK_ID
+```
+
