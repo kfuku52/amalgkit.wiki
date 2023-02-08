@@ -1,5 +1,3 @@
--- WORK IN PROGRESS -- 
-
 ## Overview
 `amalgkit metadata` scours the Sequence Read Archive to retrieve Biosample metadata based on query information saved in a series of config files. The output is a .tsv file, in which each row contains metadata for a single Biosample, such as species, tissue, treatment Biosample ID, etc. 
 This gives an overview of what data is available for a given query, as well as provides the necessary info required for data retrieval and downstream analysis. Other `amalgkit` subfunctions rely on `amalgkit metadata` output.
@@ -54,7 +52,9 @@ amalgkit config --config test --config_name /PATH/TO/CONFIG_DIR_OF_CHOICE/
 `--config` is either a curated and filled out set of config files (for example `test`, `plantae` or `vertebrae`) where you may want to modify certain `.config`s to tailor your query,
 or it is `base`, which creates a nearly empty set of config files, just containing the formatting instructions for each file. `base` is useful if you want to create your own `.config` files from scratch. 
 
-## Integrating local `fastq` files into `amalgkit metadata` output
+
+## Integrating local fastq files into amalgkit metadata output
+
 If you intend to either combine SRA metadata with local `fastq` files for downstream processing with `amalgkit`, or to exclusively use local `fastq` files with `amalgkit`, you will need `amalgkit integrate`.
 
 `amalgkit integrate` detects `fastq` files in a given directory and creates a new `metadata.tsv` file for later use with `amalgkit`. This works stand-alone, or with a previous `amalgkit metadata` run and a typical command looks like this:
@@ -86,7 +86,8 @@ fastq_files/
 Aside from the `_1` or `_2` suffixes, sample names can be variable.
 
 
-## Filling out `amalgkit integrate` generated metadata.tsv
+## Filling out amalgkit integrate generated metadata.tsv
+
 
 The resulting `metadata.tsv` is in the `metadata` folder of the working directory and should look like this:
 <html xmlns:v="urn:schemas-microsoft-com:vml"
