@@ -2,7 +2,7 @@
 `Amalgkit curate` is taking quantified transcriptomic data from multiple samples and multiple sources/bioprojects and tries to remove certain biases and outliers, while keeping the biological signal intact. Ideally, the end result will be a normalized dataset, ready for downstream analysis. It uses Surrogate Variable Removal (SVA) to accomplish this. 
 A couple of input files have to be prepared:
 - quantified expression data (TPM, FPKM, or raw counts + gene lengths in seperate files)
-- metadata as supplied by `amalkgit metadata` or `amalgkit quant`
+- metadata as supplied by `amalkgit metadata` or `amalgkit integrate`
 
 Broad overview of `amalgkit` and `amalgkit curate` (blue) workflow and example dataset:
 <img width="1633" alt="Screenshot 2021-07-08 at 16 48 29" src="https://user-images.githubusercontent.com/26280235/124943094-7b6e7d00-e00c-11eb-8529-ecef703156c4.png">
