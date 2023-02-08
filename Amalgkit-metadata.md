@@ -55,7 +55,7 @@ amalgkit config --config test --config_name /PATH/TO/CONFIG_DIR_OF_CHOICE/
 or it is `base`, which creates a nearly empty set of config files, just containing the formatting instructions for each file. `base` is useful if you want to create your own `.config` files from scratch. 
 
 ## Integrating local `fastq` files into `amalgkit metadata` output
-If you intend to either combine SRA metadata with local `fastq` files for downstream processing with `amalgkit`, or to exclusively use local `fastq` files with `amalgkit, you will need `amalgkit integrate`.
+If you intend to either combine SRA metadata with local `fastq` files for downstream processing with `amalgkit`, or to exclusively use local `fastq` files with `amalgkit`, you will need `amalgkit integrate`.
 
 `amalgkit integrate` detects `fastq` files in a given directory and creates a new `metadata.tsv` file for later use with `amalgkit`. This works stand-alone, or with a previous `amalgkit metadata` run and a typical command looks like this:
 
