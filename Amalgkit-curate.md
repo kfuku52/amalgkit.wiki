@@ -10,7 +10,7 @@ Broad overview of `amalgkit` and `amalgkit curate` (blue) workflow and example d
 
 ## Usage
    ```
-amalgkit curate --out_dir /PATH/TO/WORKING/DIR/ --metadata /PATH/TO/metadata.tsv --input_dir /PATH/TO/EXPRESSION/DATA/DIR/--norm log2p1-fpkm 
+amalgkit curate --out_dir /PATH/TO/WORKING/DIR/ --metadata /PATH/TO/metadata.tsv --input_dir /PATH/TO/EXPRESSION/DATA/DIR/ --norm log2p1-fpkm 
 ``` 
 
 ## Input files
