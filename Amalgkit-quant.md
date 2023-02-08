@@ -4,10 +4,14 @@
 ## Quick start
 
 Assuming you already have a folder containing the necessary index files for quantification:
-```amalgkit quant --out_dir /PATH/TO/WORKING/DIRECTORY/ --metadata /PATH/TO/metadata.tsv --index_dir PATH/TO/INDEX/DIR/```
+```
+amalgkit quant --out_dir /PATH/TO/WORKING/DIRECTORY/ --metadata /PATH/TO/metadata.tsv --index_dir PATH/TO/INDEX/DIR/
+```
 
 Assuming you need `amalgkit` to create index files from cds sequences (fasta format):
-```amalgkit quant --out_dir /PATH/TO/WORKING/DIRECTORY/ --metadata /PATH/TO/metadata.tsv --fasta_dir PATH/TO/CDS.FASTA/DIR/ --build_index yes```
+```
+amalgkit quant --out_dir /PATH/TO/WORKING/DIRECTORY/ --metadata /PATH/TO/metadata.tsv --fasta_dir PATH/TO/CDS.FASTA/DIR/ --build_index yes
+```
 
 ## Quantification from index files
 
@@ -19,7 +23,9 @@ If there already is an `index` folder in the working directory containing the co
 
 If you don't already have the index files, `amalgkit` can automatically create them for you from cds sequences you provide:
 
-```amalgkit quant --out_dir /PATH/TO/WORKING/DIRECTORY/ --metadata /PATH/TO/metadata.tsv --fasta_dir PATH/TO/CDS.FASTA/DIR/ --build_index yes```
+```
+amalgkit quant --out_dir /PATH/TO/WORKING/DIRECTORY/ --metadata /PATH/TO/metadata.tsv --fasta_dir PATH/TO/CDS.FASTA/DIR/ --build_index yes
+```
 
 Note: neither `--metadata` nor `--fasta_dir` need to be specified, if there is a `./metadata/` and `./fasta/` directory already.
 
@@ -32,7 +38,9 @@ This also works with `--batch` (see below)
 `--batch` is used in multiple `amalgkit` modules and works fairly straight forward: The argument takes integer numbers, where the number indicates the `nth` row of the metadata.tsv.
 So 
 
-```amalgkit quant --out_dir /PATH/TO/WORKING/DIRECTORY/ --metadata /PATH/TO/metadata.tsv --index_dir PATH/TO/INDEX/DIR/ --batch 3```
+```
+amalgkit quant --out_dir /PATH/TO/WORKING/DIRECTORY/ --metadata /PATH/TO/metadata.tsv --index_dir PATH/TO/INDEX/DIR/ --batch 3
+```
 
 will process the third sample in the metadata.tsv `--batch 1` the first, `--batch 28` the 28th and so on.
 
