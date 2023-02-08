@@ -25,8 +25,23 @@ Note: neither `--metadata` nor `--fasta_dir` need to be specified, if there is a
 
 cds sequences for all species in the `metadata.tsv` should be in the same directory and in `fasta` format. The file names must match the entries in the `scientific_name` column of the `metadata.tsv`. I.e. if there is a _Mus musculus_ sample in the metadata, the should be a `Mus_musculus.fasta` (`.fa` is also allowed) in the indicated directory. 
 In this case, when `--build_index` is set to `yes`, `amalgkit` will first try to find an index file starting with `Mus_musculus` and if that is not found, it will make a `Mus_musculus.idx` file in the `./index/` folder from `Mus_musculus.fa`. So for multiple samples of the same species, only one index will be built.
+This also works with `--batch` (see below)
 
-## Batch mode
-`amalgkit quant --out_dir /PATH/TO/WORKING/DIRECTORY/ --metadata /PATH/TO/metadata.tsv --index_dir PATH/TO/INDEX/DIR/ --batch 1`
+## individual sample quantification and parallel processing with --batch
 
-This will process the first entry in the metadata.tsv file. This is intended for array jobs on computing clusters.
+`--batch` is used in multiple `amalgkit` modules and works fairly straight forward: The argument takes integer numbers, where the number indicates the `nth` row of the metadata.tsv.
+So 
+
+```amalgkit quant --out_dir /PATH/TO/WORKING/DIRECTORY/ --metadata /PATH/TO/metadata.tsv --index_dir PATH/TO/INDEX/DIR/ --batch 3```
+
+will process the third sample in the metadata.tsv `--batch 1` the first, `--batch 28` the 28th and so on.
+
+This is intended to be used in combination with an array job on a computer cluster. For example, a `SLURM` `sbatch` command could look like this:
+
+```
+#!/bin/bash
+#SBATCH --cpus-per-task=2
+#SBATCH --array=1-3
+
+amalgkit quant --threads $SLURM_CPUS_PER_TASK -w /home/amalgkit/ --index_dir PATH/TO/INDEX/DIR --metadata PATH/TO/metadata.tsv --batch $SLURM_ARRAY_TASK_ID
+```
