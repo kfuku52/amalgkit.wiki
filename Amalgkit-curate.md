@@ -73,3 +73,18 @@ curate
 ```
 
 ## individual species and parallel processing with --batch on computer clusters
+
+--batch is used in multiple amalgkit modules, but works slightly different in `amalgkit curate` than everywhere else. Since samples aren't curated one-by-one, but species-wise, the integer number following `--batch` indicates the nth species (by alphabet) in the metadata sheet.
+
+amalgkit curate --norm log2p1-fpkm --batch 3
+
+will process only the third species in the metadata.tsv --batch 1 the first, --batch 28 the 28th and so on.
+
+This is intended to be used in combination with an array job on a computer cluster. For example, a SLURM sbatch command could look like this:
+
+#!/bin/bash
+#SBATCH --array=1-3
+
+amalgkit curate --out_dir /PATH/TO/WORKING/DIR/ --metadata /PATH/TO/metadata.tsv --input_dir /PATH/TO/EXPRESSION/DATA/DIR/--norm log2p1-fpkm 
+ --batch $SLURM_ARRAY_TASK_ID
+
