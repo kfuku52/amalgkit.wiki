@@ -1,5 +1,7 @@
 ## Overview
-`Amalgkit curate` is taking quantified transcriptomic data from multiple samples and multiple sources/bioprojects and tries to remove certain biases and outliers, while keeping the biological signal intact. Ideally, the end result will be a normalized dataset, ready for downstream analysis. It uses Surrogate Variable Removal (SVA) to accomplish this. 
+`amalgkit curate` takes quantified transcriptomic data from multiple samples and multiple studies and remove certain biases and outliers while keeping the biological signal intact. The end result will be a normalized dataset ready for downstream analysis. This function internally uses [Surrogate Variable Analysis (SVA)](https://journals.plos.org/plosgenetics/article?id=10.1371/journal.pgen.0030161) to remove unwanted biases.  `amalgkit curate` can take an output directory of either `amalgkit merge` or `amalgkit cstmm`.
+
+
 A couple of input files have to be prepared:
 - quantified expression data (TPM, FPKM, or raw counts + gene lengths in seperate files)
 - metadata as supplied by `amalkgit metadata` or `amalgkit integrate`
