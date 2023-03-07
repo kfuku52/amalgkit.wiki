@@ -1,5 +1,5 @@
 ## Overview
-`Amalgkit quant` will run `kallisto` to quantify transcriptome data downloaded from the SRA. An index based on a transcriptome or genome assembly is required for this. When supplying an ID, amalgkit will look for a matching foldername in the working directory and check, if there are any fastq files inside. `Amalgkit` will automatically identify single-end or paired-end reads and run `kallisto` accordingly.
+`amalgkit quant` internally runs [kallisto](https://github.com/pachterlab/kallisto) to quantify transcript abundance with fastq files prepared by `amalgkit getfastq`. A kallisto index file for the reference transcriptome is necessary. AMALGKIT automatically detects and handles single-end or paired-end reads and runs `kallisto` accordingly.
 
 ## Quick start
 
@@ -53,3 +53,8 @@ This is intended to be used in combination with an array job on a computer clust
 
 amalgkit quant --threads $SLURM_CPUS_PER_TASK -w /home/amalgkit/ --index_dir PATH/TO/INDEX/DIR --metadata PATH/TO/metadata.tsv --batch $SLURM_ARRAY_TASK_ID
 ```
+
+## Output
+* **SRR8819967_abundance.h5**: bootstrap results in `h5dump` format
+* **SRR8819967_run_info.json**: contains run info
+* **SRR8819967_abundance.tsv**: contains target_id, lentgh, eff_length, est_counts and tpm in human readable .tsv
