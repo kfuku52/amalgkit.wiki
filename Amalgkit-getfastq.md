@@ -1,6 +1,6 @@
 ## Overview
 
-`amalgkit getfastq` is intended to do two things: Retrieving SRA data and quality improvement of that data via adapter trimming programs such as [fastp](https://github.com/OpenGene/fastp). 
+`amalgkit getfastq` is intended to do two things: Retrieving SRA data and quality improvement of that data via adapter trimming programs such as [fastp](https://github.com/OpenGene/fastp). `amalgkit getfastq` takes a metadata table from `amalgkit metadata` as input. Optionally, it can directly take a BioProject/BioSample/SRA ID as input and generates RNA-seq fastq files. The resulting fastq files can be used for the expression level quantification using `amalgkit quant` or transcriptome assembly with e.g. [Trinity](https://github.com/trinityrnaseq/trinityrnaseq). In the assembly process, the more RNA-seq libraries you include, the more transcripts you get. However, it's often computationally challenging to get an assembly from overwhelming amount of data. **amalgkit getfastq** can automatically subsample RNA-seq reads from different libraries. The amount of data you need (specified by `--max_bp`) depends on many factors including the assembly program you use. See [this paper](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0146062) for example.
 
 ## Quick Start
 Minimum options to download samples from the SRA are just a metadata.tsv from either `amalgkit metadata` and/or `amalgkit integrate` and an email adress:
