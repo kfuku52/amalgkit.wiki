@@ -89,7 +89,7 @@ Aside from the `_1` or `_2` suffixes, sample names can be variable.
 ## Filling out amalgkit integrate generated metadata.tsv
 
 
-The resulting `metadata.tsv` is in the `metadata` folder of the working directory and should look like this:
+The resulting `metadata.tsv` is in the `metadata` folder of the working directory. This table is a reformatted version of SRA metadata converted from the XML format. A variety of curation steps are applied according to `.config` settings. Data unsuitable for evolutionary gene expression analysis such as those from miRNA-seq are marked `No` in the `is_qualified` column. There are particular samples which have been intensively sequenced (e.g., livers of *Bos taurus*). Those samples can be subsampled by the `--max_sample` option and excluded data are marked `No` in the `is_sampled` column.
 <html xmlns:v="urn:schemas-microsoft-com:vml"
 xmlns:o="urn:schemas-microsoft-com:office:office"
 xmlns:x="urn:schemas-microsoft-com:office:excel"
