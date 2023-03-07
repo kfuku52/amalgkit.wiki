@@ -1,6 +1,5 @@
 ## Overview
-`amalgkit metadata` scours the Sequence Read Archive to retrieve Biosample metadata based on query information saved in a series of config files. The output is a .tsv file, in which each row contains metadata for a single Biosample, such as species, tissue, treatment Biosample ID, etc. 
-This gives an overview of what data is available for a given query, as well as provides the necessary info required for data retrieval and downstream analysis. Other `amalgkit` subfunctions rely on `amalgkit metadata` output.
+`amalgkit metadata` scours the Sequence Read Archive to retrieve Biosample metadata based on query information saved in a series of config files. The output is a .tsv file, in which each row contains metadata for a single Biosample, such as species, tissue, treatment Biosample ID, etc. This gives an overview of what data is available for a given query, as well as provides the necessary info required for data retrieval and downstream analysis. Other `amalgkit` subfunctions rely on `amalgkit metadata` output. If a network connection error occurs, simply rerun the same `amalgkit metadata` command. The program will resume the analysis using intermediate files in `--out_dir`.
 
 ## Quick start
 Provided the config files are prepared, usage of `amalgkit metadata` is fairly simple:
