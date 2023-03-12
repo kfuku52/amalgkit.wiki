@@ -44,5 +44,12 @@ amalgkit sanity --metadata /PATH/TO/metadata.tsv --out_dir /WORKING/DIRECTORY/ -
 The `STDOUT` will provide information about missing files and suggests a command to rerun the failed samples. 
 
 ## amalgkit cstmm
+### Overview
+`cstmm` can be run after `quant`(plus`merge`) and before `curate` to apply cross-species tmm normalization to the expression set from single-copy orthogroup information. 
+### Requirements
+- `amalgkit quant` output, with all samples gathered in single file per species (this format can be easily satisfied by running `amalgkit merge`.
+- single copy orthogroup information from orthofinder.
 
-## amalgkit csca
+### Usage
+
+`amalgkit cstmm --ortho /PATH/TO/ORTHOFINDER/ORTHOGROUP/single_copy_orthogroup.tsv --metadata /PATH/TO/metadata.tsv --out_dir /WORKING/DIRECTORY/ --count /PATH/TO/MERGE/OUTPUT/ ` 
