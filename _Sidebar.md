@@ -6,5 +6,5 @@
   * [Amalgkit quant](./Amalgkit-quant)
       * [requirements](./Amalgkit-quant-requirements)
   * [Amalgkit curate](./Amalgkit-curate)
-      * [curate](./Amalgkit-getfastq-requirements)
+      * [curate](./Amalgkit-curate-requirements)
   * [Utilities](./Utilities)
