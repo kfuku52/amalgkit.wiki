@@ -11,7 +11,7 @@ R packages are best installed via `conda`.
 ### [NMF](https://anaconda.org/r/r-nmf)
 ### [dendextend](https://anaconda.org/conda-forge/r-dendextend)
 ### [amap](https://anaconda.org/bioconda/amap)
-### [pvclust](conda install -c conda-forge r-pvclust)
+### [pvclust](https://anaconda.org/conda-forge/r-pvclust)
 ### [Rtsne](https://anaconda.org/conda-forge/r-rtsne)
 
 
