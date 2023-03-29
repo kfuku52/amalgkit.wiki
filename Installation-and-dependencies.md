@@ -72,3 +72,7 @@ To unlock the full functionalities of AMALGKIT subcommands, additional packages 
   - pvclust
   - Rtsne
   - ggplot2
+
+#### `amalgkit sanity`
+- Nothing
+
