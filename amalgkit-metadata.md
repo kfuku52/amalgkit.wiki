@@ -119,9 +119,9 @@ Please add in format: Genus species | Please add | MMK1 | /home/amalgkit/fastq_f
 
 </html>
 
-Scientific name and the curate_group are not automatically detected and have to be filled out manually in the `.tsv` to be used with `amalgkit` later on.
+`scientific_name` and `curate_group` are not automatically detected and have to be filled out manually in the `.tsv` to be used with `amalgkit` later on.
 
-The `scientific name` column should have the format: Genus[SPACE]species
+The `scientific_name` column should have the format: Genus[SPACE]species
 
 `curate_group` indicates a defining characteristic within a single species' set of samples. This is usually something like a tissue or organ, or a certain treatment. This is necessary if you intend to use `amalgkit curate`. Here is how a filled out metadata.tsv could look like:
 
