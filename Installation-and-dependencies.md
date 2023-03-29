@@ -27,19 +27,17 @@ To unlock the full functionalities of AMALGKIT subcommands, additional packages 
 * [fastp](https://github.com/OpenGene/fastp) for `--fastp yes` (default)
 
 #### amalgkit quant
-- [kallisto](https://pachterlab.github.io/kallisto/)
+- [kallisto](https://github.com/pachterlab/kallisto)
 
 #### amalgkit curate
 - [R](https://www.r-project.org), with various libraries:
-    - Biobase
-    - pcaMethods
-    - colorspace
-    - RColorBrewer
-    - sva
-    - MASS
-    - NMF
-    - dendextend
-    - amap
-    - pvclust
-    - Rtsne
-    - vioplot
+   - [pcamethods](https://anaconda.org/bioconda/bioconductor-pcamethods)
+   - [colorspace](https://anaconda.org/r/r-colorspace)
+   - [RColorBrewer](https://anaconda.org/r/r-rcolorbrewer)
+   - [sva](https://anaconda.org/bioconda/bioconductor-sva)
+   - [MASS](https://anaconda.org/r/r-mass)
+   - [NMF](https://anaconda.org/r/r-nmf)
+   - [dendextend](https://anaconda.org/conda-forge/r-dendextend)
+   - [amap](https://anaconda.org/bioconda/amap)
+   - [pvclust](https://anaconda.org/conda-forge/r-pvclust)
+   - [Rtsne](https://anaconda.org/conda-forge/r-rtsne)
