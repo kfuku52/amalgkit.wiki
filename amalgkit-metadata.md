@@ -4,7 +4,7 @@
 ## Quick start
 Provided the config files are prepared, usage of `amalgkit metadata` is fairly simple:
 
-`amalgkit metadata -c PATH/TO/CONFIG/FOLDER -e example@email.com --work_dir ./`
+`amalgkit metadata --config_dir PATH/TO/CONFIG/FOLDER --entrez_email example@email.com --work_dir ./`
 
 
 ## Configs
