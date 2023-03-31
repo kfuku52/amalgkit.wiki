@@ -45,6 +45,7 @@ To unlock the full functionalities of AMALGKIT subcommands, additional packages 
 #### `amalgkit cstmm`
 - [R](https://www.r-project.org), with libraries:
   - [edgeR](https://anaconda.org/bioconda/bioconductor-edger)
+  - ggplot2
 
 #### `amalgkit curate`
 - [R](https://www.r-project.org), with libraries:
