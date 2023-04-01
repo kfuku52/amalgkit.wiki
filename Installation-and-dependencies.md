@@ -62,14 +62,12 @@ To unlock the full functionalities of AMALGKIT subcommands, additional packages 
 
 #### `amalgkit csca`
 - [R](https://www.r-project.org), with libraries:
-  - phytools
   - amap
   - RColorBrewer
   - colorspace
   - dendextend
   - NMF
   - MASS
-  - caper
   - pvclust
   - Rtsne
   - ggplot2
