@@ -59,6 +59,18 @@ amalgkit getfastq --thread 4
 ```
 
 ## 4. `amalgkit quant`
+
+### 4.1. Reference transcriptome download
+```
+mkdir fasta
+cd fasta
+wget https://ftp.ensembl.org/pub/release-109/fasta/astyanax_mexicanus/cdna/Astyanax_mexicanus.Astyanax_mexicanus-2.0.cdna.all.fa.gz
+wget 
+cd ..
+```
+
+
+### 4.2 AMALGKIT run
 ```
 amalgkit quant --thread 4 --build_index yes
 ```
