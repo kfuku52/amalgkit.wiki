@@ -46,7 +46,7 @@ To unlock the full functionalities of AMALGKIT subcommands, additional packages 
   - ggplot2
 
 #### `amalgkit curate`
-With `conda,` try `conda install bioconductor-pcamethods r-colorspace r-rcolorbrewer bioconductor-sva r-mass r-nmf r-dendextend r-amap r-pvclust r-rtsne`.
+With `conda,` try `conda install bioconductor-pcamethods r-colorspace r-rcolorbrewer bioconductor-sva bioconductor-ruvseq r-mass r-nmf r-dendextend r-amap r-pvclust r-rtsne`.
 - [R](https://www.r-project.org), with libraries:
   - [pcaMethods](https://anaconda.org/bioconda/bioconductor-pcamethods)
   - [colorspace](https://anaconda.org/r/r-colorspace)
