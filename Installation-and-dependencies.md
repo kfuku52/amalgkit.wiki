@@ -16,8 +16,6 @@ The following packages are installed together with AMALGKIT by `pip`.
 * [numpy](https://github.com/numpy/numpy)
 * [pandas](https://github.com/pandas-dev/pandas)
 * [lxml](https://lxml.de/)
-* [nltk](https://www.nltk.org/)
-* [obonet](https://pypi.org/project/obonet/)
 
 ### Additional dependencies
 To unlock the full functionalities of AMALGKIT subcommands, additional packages are necessary. Most (if not all) packages are available from [Bioconda](https://bioconda.github.io/), and we constantly test the compatibility of AMALGKIT with their recent releases.
@@ -54,6 +52,7 @@ With `conda,` try `conda install bioconductor-pcamethods r-colorspace r-rcolorbr
   - [colorspace](https://anaconda.org/r/r-colorspace)
   - [RColorBrewer](https://anaconda.org/r/r-rcolorbrewer)
   - [sva](https://anaconda.org/bioconda/bioconductor-sva)
+  - [RUVseq](https://anaconda.org/bioconda/bioconductor-ruvseq)
   - [MASS](https://anaconda.org/r/r-mass)
   - [NMF](https://anaconda.org/r/r-nmf)
   - [dendextend](https://anaconda.org/conda-forge/r-dendextend)
