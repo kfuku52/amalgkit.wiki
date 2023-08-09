@@ -2,6 +2,8 @@
 
 [Installation and dependencies](https://github.com/kfuku52/amalgkit/wiki/Installation-and-dependencies)
 
+[Parallel processing](https://github.com/kfuku52/amalgkit/wiki/Parallel-processing)
+
 ## Functions
 
 - [`amalgkit metadata`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-metadata): NCBI SRA metadata retrieval and curation
