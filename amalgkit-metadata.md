@@ -15,9 +15,17 @@ amalgkit metadata  --out_dir "./" --entrez_email "example@email.com" --search_st
 |Nepenthes minima|flower bud|flower bud| |female|not collected|no treatment| | | |no| |PRJDB15224|SAMD00599261|DRX445988|DRR461729|DRA016179|DRS311774|DRP010144|Whole genome ...|flowerBudF2| |flowerBudF2| |FFB12|paired|RNA-Seq|TRANSCRIPTOMIC|PolyA|Illumina NovaSeq 6000|37336869|11201060700|4404065447|275| | | | | | |Botany I|University of Wuerzburg|DRA016179| |2508733|2023-06-15 15:09| | | | | | |https://sra-downloadb.be-md.ncbi.nlm.nih.gov/sos4/sra-pub-zq-7/DRR000/461/DRR461729/DRR461729.lite.1|https://sra-pub-run-odp.s3.amazonaws.com/sra/DRR461729/DRR461729|gs://sra-pub-zq-6/DRR461729/DRR461729.lite.1|FFB12|Franziska Saul|2021-11-09|not collected|not collected|not collected|Germany:Wuerzburg|FF012_KF2023|2|tissue sample|Plant| | | | | | | | | | | | | |
 |Nepenthes gracilis|root|root| |not determined|not collected|no treatment| | | |no| |PRJDB15224|SAMD00599259|DRX445986|DRR461727|DRA016179|DRS311772|DRP010144|Whole genome ...|root_3| |root_3| |R3|paired|RNA-Seq|TRANSCRIPTOMIC|PolyA|Illumina NovaSeq 6000|32883438|9865031400|3805811737|275| | | | | | |Botany I|University of Wuerzburg|DRA016179| |150966|2023-06-15 15:09| | | | | | |https://sra-downloadb.be-md.ncbi.nlm.nih.gov/sos4/sra-pub-zq-7/DRR000/461/DRR461727/DRR461727.lite.1|https://sra-pub-run-odp.s3.amazonaws.com/sra/DRR461727/DRR461727|gs://sra-pub-zq-6/DRR461727/DRR461727.lite.1|R3|Franziska Saul|2020-11-26|not collected|not collected|not collected|Germany:Wuerzburg|not collected|3|tissue sample|Plant| | | | | | | | | | | | | |
 
-
-
 ## Manual curation
+Clean metadata is a cornerstone of successful analysis with AMALGKIT. The values that are particularly important at this stage include `scientific_name`, `curate_group`, and `exclusion`. You can open the metadata.tsv file using Excel or similar programs and manually edit the values in individual cells.
+
+###`scientific_name`
+The [`amalgkit merge`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-merge) step and subsequent processes simultaneously process RNA-seq data from the same species, gathering information based on the names provided in the `scientific_name` column. If you intend to use the same reference transcriptome for a specific group of samples, ensure that they have matching `scientific_name` values.
+
+###`curate_group`
+The command [`amalgkit curate`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-curate) filters out outliers and unwanted biases while preserving gene expression structures that align with the sample groups specified by the `curate_group` columns. If you want certain samples to be grouped during this step, make sure they have the same `curate_group` values.
+
+###`exclusion`
+By default, all samples are marked as `no` in the `exclusion` column. If you want to exclude a particular sample from the analysis, you can either delete the row or change the value in the `exclusion` column. AMALGKIT will disregard that sample if the exclusion value is anything other than `no`. You can replace `no` with any value, such as `manually_removed`. If you later decide that the sample is actually needed, you can revert its `exclusion` value to `no`, allowing AMALGKIT to include it in the analysis.
 
 ## Integrating private FASTQ files
 While the `amalgkit metadata` command retrieves database metadata, you can also integrate your local FASTQ files into the metadata.tsv file. This integration allows you to process both the database and local data simultaneously within the downstream AMALGKIT subfunctions. For more details on how to accomplish this integration, please refer to the [amalgkit integrate guide](https://github.com/kfuku52/amalgkit/wiki/amalgkit-integrate).
