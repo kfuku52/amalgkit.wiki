@@ -18,13 +18,13 @@ amalgkit metadata  --out_dir "./" --entrez_email "example@email.com" --search_st
 ## Manual curation
 Clean metadata is a cornerstone of successful analysis with AMALGKIT. The values that are particularly important at this stage include `scientific_name`, `curate_group`, and `exclusion`. You can open the metadata.tsv file using Excel or similar programs and manually edit the values in individual cells.
 
-###`scientific_name`
+### `scientific_name`
 The [`amalgkit merge`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-merge) step and subsequent processes simultaneously process RNA-seq data from the same species, gathering information based on the names provided in the `scientific_name` column. If you intend to use the same reference transcriptome for a specific group of samples, ensure that they have matching `scientific_name` values.
 
-###`curate_group`
+### `curate_group`
 The command [`amalgkit curate`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-curate) filters out outliers and unwanted biases while preserving gene expression structures that align with the sample groups specified by the `curate_group` columns. If you want certain samples to be grouped during this step, make sure they have the same `curate_group` values.
 
-###`exclusion`
+### `exclusion`
 By default, all samples are marked as `no` in the `exclusion` column. If you want to exclude a particular sample from the analysis, you can either delete the row or change the value in the `exclusion` column. AMALGKIT will disregard that sample if the exclusion value is anything other than `no`. You can replace `no` with any value, such as `manually_removed`. If you later decide that the sample is actually needed, you can revert its `exclusion` value to `no`, allowing AMALGKIT to include it in the analysis.
 
 ## Integrating private FASTQ files
