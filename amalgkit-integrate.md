@@ -1,33 +1,13 @@
 ## Overview
-`amalgkit integrate` generates a `metadata.tsv` from local `fastq`files compatible with all other `amalgkit` modules, including `amalgkit metadata` for combining local and SRA samples. 
+The `amalgkit integrate` command detects FASTQ files in a specified directory and generates either `metadata.tsv` or `metadata_updated_for_private_fastq.tsv`, preparing local FASTQ files for later use with multiple AMALGKIT subcommands. This functionality allows you to analyze only local FASTQ files by using the command without the `--metadata` option, or you can analyze a combined set of local FASTQ files and SRA entries from NCBI by including the `--metadata` option that locates the `metadata.tsv` file from `amalgkit metadata`. Before using this command, it is advisable to refer to the [amalgkit metadata guide](https://github.com/kfuku52/amalgkit/wiki/amalgkit-metadata) for essential information and guidance.
 
-## Usage
-
+## Example command
 ```
-amalgkit integrate --fastq_dir /PATH/TO/FASTQ/DIRECTORY/ --out_dir /WORKING/DIRECTORY/ --metadata /PATH/TO/metadata.tsv
+amalgkit integrate --fastq_dir /PATH/TO/FASTQ/DIRECTORY/ --out_dir "./" --metadata "./metadata/metadata.tsv"
 ```
 
-See [amalgkit metadata](https://github.com/kfuku52/amalgkit/wiki/Amalgkit-metadata#integrating-local-fastq-files-into-amalgkit-metadata-output) for more information. 
-
-
-## Integrating local fastq files into amalgkit metadata output
-
-If you intend to either combine SRA metadata with local `fastq` files for downstream processing with `amalgkit`, or to exclusively use local `fastq` files with `amalgkit`, you will need `amalgkit integrate`.
-
-`amalgkit integrate` detects `fastq` files in a given directory and creates a new `metadata.tsv` file for later use with `amalgkit`. This works stand-alone, or with a previous `amalgkit metadata` run and a typical command looks like this:
-
-```
-amalgkit integrate --fastq_dir /PATH/TO/FASTQ/DIRECTORY/ --out_dir /WORKING/DIRECTORY/
-```
-This will create a `metadata.tsv` from all fastq files in the indicated directory. This metadata.tsv includes all columns relevant to `amalgkit` functions and contains sequence statistics, like read length, or total number of bases.
-
-If you ran `amalgkit metadata` and got a `metadata.tsv` you would like to expand with your local `fastq` files, all you need to do is add the path to the `metadata.tsv`:
-```
-amalgkit integrate --fastq_dir /PATH/TO/FASTQ/DIRECTORY/ --out_dir /WORKING/DIRECTORY/ --metadata /PATH/TO/metadata.tsv
-```
-## local fastq file directory structure
-
-`fastq` files inside the `fastq_dir` folder should not be in subdirectories and paired-end samples should be indicated by `_1` and `_2` suffixes for a pair, like this:
+## Directory structure for `--fastq_dir`
+FASTQ files within the folder specified by the `--fastq_dir` option must not be stored in subdirectories. For paired-end samples, the files should be indicated with `_1` and `_2` suffixes to denote the pair. The file extension can be one of the following: `.fastq`, `.fastq.gz`, `.fq`, or `.fq.gz`. Sample names, such as `Sample1`, can vary, providing flexibility in naming conventions.
 
 ```
 fastq_files/
@@ -41,31 +21,8 @@ fastq_files/
 
 ```
 
-Aside from the `_1` or `_2` suffixes, sample names can be variable.
-
-
-## Filling out amalgkit integrate generated metadata.tsv
-
-
-The resulting `metadata.tsv` is in the `metadata` folder of the working directory. This table is a reformatted version of SRA metadata converted from the XML format. A variety of curation steps are applied according to `.config` settings. Data unsuitable for evolutionary gene expression analysis such as those from miRNA-seq are marked `No` in the `is_qualified` column. There are particular samples which have been intensively sequenced (e.g., livers of *Bos taurus*). Those samples can be subsampled by the `--max_sample` option and excluded data are marked `No` in the `is_sampled` column.
-<html xmlns:v="urn:schemas-microsoft-com:vml"
-xmlns:o="urn:schemas-microsoft-com:office:office"
-xmlns:x="urn:schemas-microsoft-com:office:excel"
-xmlns="http://www.w3.org/TR/REC-html40">
-
-<head>
-
-<meta name=ProgId content=Excel.Sheet>
-<meta name=Generator content="Microsoft Excel 15">
-<link id=Main-File rel=Main-File
-href="file:////Users/s229181/Library/Group%20Containers/UBF8T346G9.Office/TemporaryItems/msohtmlclip/clip.htm">
-<link rel=File-List
-href="file:////Users/s229181/Library/Group%20Containers/UBF8T346G9.Office/TemporaryItems/msohtmlclip/clip_filelist.xml">
-</head>
-
-<body link="#0563C1" vlink="#954F72">
-
-
+## Filling out metadata.tsv
+The resulting `metadata.tsv` file is located in the metadata folder. This table serves as a simplified version of the SRA metadata, providing a concise overview for further analysis.
 
 scientific_name | curate_group | run | read1_path | read2_path | is_sampled | is_qualified | exclusion | lib_layout | spot_length | total_spots | total_bases | size | private_file
 -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | --
@@ -73,16 +30,7 @@ Please add in format: Genus species | Please add | MMB1| /home/amalgkit/fastq_fi
 Please add in format: Genus species | Please add | MML1 | /home/amalgkit/fastq_files/MMB1_1.fq.gz | /home/amalgkit/fastq_files/MML1_2.fq.gz | yes | yes | no | paired | 150 | 32706861 | 9812058300 | 2221154716 | yes
 Please add in format: Genus species | Please add | MMK1 | /home/amalgkit/fastq_files/MMB1_1.fq.gz | /home/amalgkit/fastq_files/MMK1_2.fq.gz | yes | yes | no | paired | 150 | 33152521 | 9945756300 | 2248867766 | yes
 
-</body>
-
-</html>
-
-`scientific_name` and `curate_group` are not automatically detected and have to be filled out manually in the `.tsv` to be used with `amalgkit` later on.
-
-The `scientific_name` column should have the format: Genus[SPACE]species
-
-`curate_group` indicates a defining characteristic within a single species' set of samples. This is usually something like a tissue or organ, or a certain treatment. This is necessary if you intend to use `amalgkit curate`. Here is how a filled out metadata.tsv could look like:
-
+The columns `scientific_name` and `curate_group` in the metadata.tsv file are not automatically detected and must be filled out manually to be used with AMALGKIT later on. Specifically, the `scientific_name` column should follow a specific format: `GENUS[SPACE]SPECIES` (e.g., `Homo sapiens`). The `curate_group` column is used to indicate a defining characteristic within a single species' set of samples, such as a particular tissue, organ, or treatment type. This information is essential if you intend to use [`amalgkit curate`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-curate). For detailed instructions and examples on how to complete these fields, see the [amalgkit metadata guide](https://github.com/kfuku52/amalgkit/wiki/amalgkit-metadata). Below is an example of how a filled-out `metadata.tsv` might look:
 
 scientific_name | curate_group | run | read1_path | read2_path | is_sampled | is_qualified | exclusion | lib_layout | spot_length | total_spots | total_bases | size | private_file
 -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | --
