@@ -18,7 +18,6 @@ fastq_files/
 ├── Sample3_1.fq.gz
 ├── Sample3_2.fq.gz
 ├── ...
-
 ```
 
 ## Filling out metadata.tsv
