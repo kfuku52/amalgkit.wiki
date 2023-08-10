@@ -7,7 +7,7 @@ amalgkit integrate --fastq_dir /PATH/TO/FASTQ/DIRECTORY/ --out_dir "./" --metada
 ```
 
 ## Directory structure for `--fastq_dir`
-FASTQ files within the folder specified by the `--fastq_dir` option must not be stored in subdirectories. For paired-end samples, the files should be indicated with `_1` and `_2` suffixes to denote the pair. The file extension can be one of the following: `.fastq`, `.fastq.gz`, `.fq`, or `.fq.gz`. Sample names, such as `Sample1`, can vary, providing flexibility in naming conventions.
+FASTQ files within the folder specified by the `--fastq_dir` option must not be stored in subdirectories. For paired-end samples, the files should be indicated with `_1` and `_2` suffixes to denote the pair. The file extension can be one of the following: `.fastq`, `.fastq.gz`, `.fq`, or `.fq.gz`. Sample names, such as `Sample1`, can vary, providing flexibility in naming conventions. Sample names should be unique across analyzed species.
 
 ```
 fastq_files/
