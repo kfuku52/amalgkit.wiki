@@ -40,7 +40,7 @@ If you intend to use local FASTQ files that are not available on the SRA in conj
 The `--batch` option in various AMALGKIT functions is designed for straightforward parallel processing. This argument accepts integer values, where each integer corresponds to the row number of an entry in the `metadata.tsv`. In essence, `--batch 1` processes the first sample, `--batch 2` the second, and so on. For instance, if you wish to process the third sample from the `metadata.tsv`, the command would be:
 
 ```
-amalgkit getfastq --metadata /PATH/TO/metadata.tsv --batch 3
+amalgkit getfastq --out_dir "./" --batch 3
 ```
 
 This option is particularly beneficial when paired with array jobs on computer clusters, such as those managed by SLURM. An example SLURM `sbatch` command to utilize this feature might look like:
@@ -50,7 +50,7 @@ This option is particularly beneficial when paired with array jobs on computer c
 #SBATCH --cpus-per-task=2
 #SBATCH --array=1-3
 
-amalgkit getfastq --out_dir /home/amalgkit/ --threads $SLURM_CPUS_PER_TASK --batch $SLURM_ARRAY_TASK_ID
+amalgkit getfastq --out_dir "./" --threads $SLURM_CPUS_PER_TASK --batch $SLURM_ARRAY_TASK_ID
 ```
 
 ## Tips for subsequent transcriptome assembly
