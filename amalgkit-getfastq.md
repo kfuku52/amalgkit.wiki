@@ -1,10 +1,24 @@
 ## Overview
 
-`amalgkit getfastq` is intended to do two things: Retrieving SRA data and quality improvement of that data via adapter trimming programs such as [fastp](https://github.com/OpenGene/fastp). `amalgkit getfastq` takes a metadata table from `amalgkit metadata` as input. Optionally, it can directly take a BioProject/BioSample/SRA ID as input and generates RNA-seq fastq files. The resulting fastq files can be used for the expression level quantification using `amalgkit quant` or transcriptome assembly with e.g. [Trinity](https://github.com/trinityrnaseq/trinityrnaseq). In the assembly process, the more RNA-seq libraries you include, the more transcripts you get. However, it's often computationally challenging to get an assembly from overwhelming amount of data. **amalgkit getfastq** can automatically subsample RNA-seq reads from different libraries. The amount of data you need (specified by `--max_bp`) depends on many factors including the assembly program you use. See [this paper](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0146062) for example.
+The `amalgkit getfastq` command serves two primary purposes:
+
+1. Retrieving SRA data and extracting FASTQ files.
+2. Quality control of FASTQ files using [`fastp`](https://github.com/OpenGene/fastp).
+
+To operate, `amalgkit getfastq` requires a metadata table (`--metadata`) produced from one or more of the following commands: [`amalgkit metadata`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-metadata), [`amalgkit integrate`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-integrate), or [`amalgkit select`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-select). Alternatively, you can input a specific BioProject, BioSample, or SRA ID directly using `--id`, which will generate the corresponding RNA-seq fastq files.
+
+The resulting fastq files are suitable for tasks like expression level quantification with [`amalgkit quant`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-quant) or for transcriptome assembly using tools such as [`Trinity`](https://github.com/trinityrnaseq/trinityrnaseq). 
 
 ## Features
 
-- Two-step fastq extraction: 
+### Two-step FASTQ extraction
+With `amalgkit getfastq`, when a target FASTQ size is set using `--max_bp`, a unique two-step extraction process is initiated:
+
+1. **First-round extraction:** During this phase, AMALGKIT attempts to extract a FASTQ file that exactly matches the target size specified.
+2. **Second-round compensatory extraction:** Since there are inherent losses during the processing by [fastq-dump](https://github.com/ncbi/sra-tools) and [fastp](https://github.com/OpenGene/fastp), AMALGKIT factors in this loss. It then initiates a second round of extraction to supplement the FASTQ reads. This ensures the cumulative data size closely aligns with the target size.
+
+This two-fold approach ensures precision while maximizing data utility. This feature is available only for data derived from the SRA and not for private FASTQ files.
+
 
 ## Quick Start
 Minimum options to download samples from the SRA are just a metadata.tsv from either `amalgkit metadata` and/or `amalgkit integrate` and an email adress:
@@ -61,6 +75,8 @@ This is intended to be used in combination with an array job on a computer clust
 #SBATCH --cpus-per-task=2
 #SBATCH --array=1-3
 
-amalgkit getfastq -e abc@abc.com --aws yes --ncbi yes --threads $SLURM_CPUS_PER_TASK -w /home/amalgkit/ --metadata PATH/TO/metadata.tsv --batch $SLURM_ARRAY_TASK_ID
+amalgkit getfastq -e abc@abc.com --threads $SLURM_CPUS_PER_TASK -w /home/amalgkit/ --metadata PATH/TO/metadata.tsv --batch $SLURM_ARRAY_TASK_ID
 ```
 
+## Tips for transcriptome assembly
+When it comes to assembly, including more RNA-seq libraries generally yields more transcripts. However, handling an excessive amount of data can be computationally demanding. To address this, `amalgkit getfastq` offers an automatic subsampling feature for RNA-seq reads from various libraries. The volume of data necessary, denoted by the --max_bp parameter, can vary based on several factors, including the specific assembly program in use. For a deeper dive into this topic, you can refer to [this paper](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0146062).
