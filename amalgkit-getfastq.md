@@ -22,9 +22,7 @@ amalgkit getfastq --metadata /PATH/TO/metadata.tsv
 amalgkit getfastq --id DRR461654
 ```
 
-## Misc
-
-### Two-step FASTQ extraction
+## Two-step FASTQ extraction
 With `amalgkit getfastq`, when a target FASTQ size is set using `--max_bp`, a unique two-step extraction process is initiated:
 
 1. **First-round extraction:** During this phase, AMALGKIT attempts to extract a FASTQ file that exactly matches the target size specified.
@@ -32,13 +30,13 @@ With `amalgkit getfastq`, when a target FASTQ size is set using `--max_bp`, a un
 
 This two-fold approach ensures precision while maximizing data utility. This feature is available only for data derived from the SRA and not for private FASTQ files.
 
-### Cloud options
+## Cloud options
 At present, `amalgkit getfastq` can retrieve samples from three cloud storage services: Amazon (AWS), Google (GCP), and NCBI. While AWS and GCP access might be subject to location constraints and other factors, by default, `amalgkit getfastq` will attempt to download a sample from one of these services. If the sample is not available from the initially chosen service, AMALGKIT will try the next one. Should the download fail from all three cloud services, AMALGKIT will resort to using [parallel-fastq-dump](https://github.com/rvalieris/parallel-fastq-dump) for both SRA download and FASTQ read extraction.
 
-### Local FASTQ files
+## Local FASTQ files
 If you intend to use local FASTQ files that are not available on the SRA in conjunction with AMALGKIT, you must first utilize [`amalgkit integrate`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-integrate) to generate a `metadata.tsv` file containing all pertinent details. Once this is done, `amalgkit getfastq` will be able to process the local files using [fastp](https://github.com/OpenGene/fastp) and carry out other subsequent steps in the same manner as it would for FASTQ files derived from the SRA.
 
-### Parallel processing
+## Parallel processing
 The `--batch` option in various AMALGKIT functions is designed for straightforward parallel processing. This argument accepts integer values, where each integer corresponds to the row number of an entry in the `metadata.tsv`. In essence, `--batch 1` processes the first sample, `--batch 2` the second, and so on. For instance, if you wish to process the third sample from the `metadata.tsv`, the command would be:
 
 ```
@@ -55,5 +53,5 @@ This option is particularly beneficial when paired with array jobs on computer c
 amalgkit getfastq --out_dir /home/amalgkit/ --threads $SLURM_CPUS_PER_TASK --batch $SLURM_ARRAY_TASK_ID
 ```
 
-### Tips for subsequent transcriptome assembly
+## Tips for subsequent transcriptome assembly
 When it comes to assembly, including more RNA-seq libraries generally yields more transcripts. However, handling an excessive amount of data can be computationally demanding. To address this, `amalgkit getfastq` offers an automatic subsampling feature for RNA-seq reads from various libraries. The volume of data necessary, denoted by the --max_bp parameter, can vary based on several factors, including the specific assembly program in use. For a deeper dive into this topic, you can refer to [this paper](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0146062).
