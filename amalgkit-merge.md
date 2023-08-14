@@ -1,14 +1,8 @@
 ## Overview
-`amalgkit merge` takes the output from `amalgkit quant` and gathers the expression from all samples in the `metadata.tsv` into a single file per species. This format is required for `amalgkit csca`, `amalgkit quant` and `amalgkit curate`. 
+The `amalgkit merge` command consolidates the output from [`amalgkit quant`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-quant), gathering expression data from all samples listed in `metadata.tsv` into a unified file for each species. This consolidated format is essential for both [`amalgkit cstmm`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-cstmm) and [`amalgkit curate`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-curate).
 
-## Usage
-If `amalgkit quant` and `amalgkit metadata` outputs were run in the same working directory, `merge` can be run simply like this:
+## Example command
+If the outputs of [`amalgkit quant`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-quant) and [`amalgkit metadata`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-metadata) are in the same working directory, you can run `amalgkit merge` with the following simple command:
 ``` 
-amalgkit merge
-```
-
-Otherwise, path to `metadata.tsv` can be specified with `--metadata`.
-
-```
-amalgkit merge --out_dir /path/to/working/directory/ --metadata /path/to/metadata.tsv
+amalgkit merge --out_dir "./"
 ```
