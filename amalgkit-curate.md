@@ -10,10 +10,15 @@ The `amalgkit curate` function processes quantified transcriptomic data from mul
 amalgkit curate --out_dir "./" 
 ``` 
 
-## Output directory structure
+## Output files
+The naming convention for the output plots includes the term `sva` to indicate whether surrogate variable removal was applied. An integer following the species name indicates the step within `amalgkit curate`:
+
+`0`: Represents the original data, sourced either from `amalgkit merge` or `amalgkit cstmm`.
+`1`: Data after the application of the mapping rate cutoff specified by `--mapping_rate`.
+`2` and onwards: Denotes rounds of outlier removal. For instance, in the provided example, outlier removal was performed over 15 rounds, starting from `2` and ending at `16`. The final dataset is represented by `16`.
+
 ```
-curate
-├── metadata.tsv
+Arabidopsis_thaliana
 ├── plots
 │   ├── Arabidopsis_thaliana.0.original.pdf
 │   ├── Arabidopsis_thaliana.0.original.sva.pdf
@@ -29,7 +34,7 @@ curate
     ├── Arabidopsis_thaliana.0.original.sva.r2.tsv
     ├── Arabidopsis_thaliana.1.mapping_cutoff.sva.r2.tsv
     ├── Arabidopsis_thaliana.16.correlation_cutoff.sva.r2.tsv
-    ├── Arabidopsis_thaliana.sra.tsv
+    ├── Arabidopsis_thaliana.metadata.tsv
     ├── Arabidopsis_thaliana.tau.tsv
     ├── Arabidopsis_thaliana.tc.tsv (Expression levels. Outliers are removed. SVA is applied.)
     ├── Arabidopsis_thaliana.tissue.mean.tsv
