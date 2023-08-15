@@ -10,6 +10,23 @@ The `amalgkit curate` function processes quantified transcriptomic data from mul
 amalgkit curate --out_dir "./" 
 ``` 
 
+## Parallel processing
+The `--batch` option is utilized in several AMALGKIT functions. However, its operation in `amalgkit curate` is distinct from the rest. Rather than curating samples individually, samples are curated based on species. The integer that follows `--batch` represents the nth species, sorted alphabetically, listed in the metadata sheet.
+
+For instance:
+```
+amalgkit curate --out_dir "./" --batch 3
+```
+
+This command will specifically process the third species mentioned in the `metadata.tsv` file. Similarly, `--batch 1` processes the first species, `--batch 28` the 28th, and so forth. It is designed to work seamlessly with array jobs on a computer cluster. As an illustration, a SLURM sbatch command would appear as:
+
+```
+#!/bin/bash
+#SBATCH --array=1-3
+
+amalgkit curate --out_dir "./" --batch $SLURM_ARRAY_TASK_ID
+```
+
 ## Output files
 The naming convention for the output plots includes the term `sva` to indicate whether surrogate variable removal was applied. An integer following the species name indicates the step within `amalgkit curate`:
 
@@ -42,19 +59,8 @@ Arabidopsis_thaliana
     └── Arabidopsis_thaliana.uncorrected.tissue.mean.tsv
 ```
 
-## Parallel processing
-The `--batch` option is utilized in several AMALGKIT functions. However, its operation in `amalgkit curate` is distinct from the rest. Rather than curating samples individually, samples are curated based on species. The integer that follows `--batch` represents the nth species, sorted alphabetically, listed in the metadata sheet.
+### `Arabidopsis_thaliana.0.original.pdf`
+<img width="591" alt="image" src="https://github.com/kfuku52/amalgkit/assets/19270515/d34ef7f9-6aeb-46ea-b976-014f116d490a">
 
-For instance:
-```
-amalgkit curate --out_dir "./" --batch 3
-```
-
-This command will specifically process the third species mentioned in the `metadata.tsv` file. Similarly, `--batch 1` processes the first species, `--batch 28` the 28th, and so forth. It is designed to work seamlessly with array jobs on a computer cluster. As an illustration, a SLURM sbatch command would appear as:
-
-```
-#!/bin/bash
-#SBATCH --array=1-3
-
-amalgkit curate --out_dir "./" --batch $SLURM_ARRAY_TASK_ID
-```
+### `Arabidopsis_thaliana.16.correlation_cutoff.sva.pdf`
+<img width="591" alt="image" src="https://github.com/kfuku52/amalgkit/assets/19270515/cf423880-372c-4a17-92f5-349d862bf307">
