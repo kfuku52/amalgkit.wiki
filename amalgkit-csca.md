@@ -3,6 +3,6 @@
 
 ## Example command
 ```
-amalgkit csca "/."
+amalgkit csca "./"
 ```
 
