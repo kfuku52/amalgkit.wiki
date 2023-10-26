@@ -71,6 +71,7 @@ With `conda,` try `conda install bioconductor-pcamethods r-colorspace r-rcolorbr
   - pvclust
   - Rtsne
   - ggplot2
+  - patchwork
 
 #### `amalgkit sanity`
 - Nothing
