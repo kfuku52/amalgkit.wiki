@@ -1,6 +1,8 @@
 ## Overview
 After using [`amalgkit merge`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-merge), you can run the optional `amalgkit cstmm` step before proceeding to [`curate`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-curate). This step applies [TMM normalization](https://genomebiology.biomedcentral.com/articles/10.1186/gb-2010-11-3-r25) across species by utilizing single-copy genes. These genes can be identified by tools such as [`BUSCO`](https://gitlab.com/ezlab/busco) and [`OrthoFinder`](https://github.com/davidemms/OrthoFinder), or any other programs capable of producing orthogroup tables akin to `OrthoFinder`'s format.
 
+<img width="742" alt="image" src="https://github.com/kfuku52/amalgkit/assets/19270515/885b8695-8433-4479-966d-fcf8a8ece491">
+
 ## Example command
 ```
 amalgkit cstmm --out_dir "./" --ortho /PATH/TO/ORTHOFINDER/Orthogroups.tsv
