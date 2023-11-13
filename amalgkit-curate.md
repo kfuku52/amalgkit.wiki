@@ -4,6 +4,8 @@ The `amalgkit curate` function processes quantified transcriptomic data from mul
 ## AMALGKIT and `amalgkit curate` (blue) workflow
 <img width="1633" alt="Screenshot 2021-07-08 at 16 48 29" src="https://user-images.githubusercontent.com/26280235/124943094-7b6e7d00-e00c-11eb-8529-ecef703156c4.png">
 
+## Workflow of iterative outlier removal
+<img width="548" alt="image" src="https://github.com/kfuku52/amalgkit/assets/19270515/d17cfcff-447f-40ad-8abc-51aecf019ff3">
 
 ## Example command
 ```
