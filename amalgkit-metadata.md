@@ -3,7 +3,7 @@ The command amalgkit metadata scans the [NCBI SRA database](https://www.ncbi.nlm
 
 ## Example command
 ```
-amalgkit metadata  --out_dir "./" --entrez_email "example@email.com" --search_string 'metadata --redo no --search_string '("platform illumina"[Properties]) AND ("type rnaseq"[Filter]) AND ("Nepenthaceae"[Organism]) NOT ("DNA"[Source])'
+amalgkit metadata  --out_dir "./" --entrez_email "example@email.com" --search_string '("platform illumina"[Properties]) AND ("type rnaseq"[Filter]) AND ("Nepenthaceae"[Organism]) NOT ("DNA"[Source])'
 ```
 
 ## Example output (`metadata.tsv`)
