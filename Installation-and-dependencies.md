@@ -30,7 +30,7 @@ To unlock the full functionalities of AMALGKIT subcommands, additional packages 
 - [SeqKit](https://github.com/shenwei356/seqkit)
 
 #### `amalgkit getfastq`
-- [pigz](https://github.com/madler/pigz)
+- [SeqKit](https://github.com/shenwei356/seqkit)
 - [parallel-fastq-dump](https://github.com/rvalieris/parallel-fastq-dump) for `--pfd yes` (default)
 - [fastp](https://github.com/OpenGene/fastp) for `--fastp yes` (default)
 
