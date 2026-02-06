@@ -1,4 +1,5 @@
   * [Home](./Home)
+  * [Amalgkit dataset](./amalgkit-dataset)
   * [Amalgkit metadata](./Amalgkit-metadata)
       * [requirements](./Amalgkit-metadata-requirements)
   * [Amalgkit getfastq](./Amalgkit-getfastq)
