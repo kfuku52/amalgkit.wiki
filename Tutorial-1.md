@@ -12,7 +12,7 @@ This tutorial demonstrates a complete AMALGKIT pipeline using two yeast species 
 ## Prerequisites
 
 - AMALGKIT installed (`pip install git+https://github.com/kfuku52/amalgkit`)
-- SRA Toolkit (prefetch, parallel-fastq-dump)
+- SRA Toolkit (`fasterq-dump`)
 - fastp
 - kallisto
 - R with packages: edgeR, ggplot2, patchwork, pcaMethods

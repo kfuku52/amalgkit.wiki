@@ -26,12 +26,12 @@ amalgkit getfastq --id DRR461654
 With `amalgkit getfastq`, when a target FASTQ size is set using `--max_bp`, a unique two-step extraction process is initiated:
 
 1. **First-round extraction:** During this phase, AMALGKIT attempts to extract a FASTQ file that exactly matches the target size specified.
-2. **Second-round compensatory extraction:** Since there are inherent losses during the processing by [fastq-dump](https://github.com/ncbi/sra-tools) and [fastp](https://github.com/OpenGene/fastp), AMALGKIT factors in this loss. It then initiates a second round of extraction to supplement the FASTQ reads. This ensures the cumulative data size closely aligns with the target size.
+2. **Second-round compensatory extraction:** Since there are inherent losses during the processing by [fasterq-dump](https://github.com/ncbi/sra-tools) and [fastp](https://github.com/OpenGene/fastp), AMALGKIT factors in this loss. It then initiates a second round of extraction to supplement the FASTQ reads. This ensures the cumulative data size closely aligns with the target size.
 
 This two-fold approach ensures precision while maximizing data utility. This feature is available only for data derived from the SRA and not for private FASTQ files.
 
 ## Cloud options
-At present, `amalgkit getfastq` can retrieve samples from three cloud storage services: Amazon (AWS), Google (GCP), and NCBI. While AWS and GCP access might be subject to location constraints and other factors, by default, `amalgkit getfastq` will attempt to download a sample from one of these services. If the sample is not available from the initially chosen service, AMALGKIT will try the next one. Should the download fail from all three cloud services, AMALGKIT will resort to using [parallel-fastq-dump](https://github.com/rvalieris/parallel-fastq-dump) for both SRA download and FASTQ read extraction.
+At present, `amalgkit getfastq` can retrieve samples from three cloud storage services: Amazon (AWS), Google (GCP), and NCBI. While AWS and GCP access might be subject to location constraints and other factors, by default, `amalgkit getfastq` will attempt to download a sample from one of these services. If the sample is not available from the initially chosen service, AMALGKIT will try the next one. If download fails from all configured cloud services, `amalgkit getfastq` exits with an error.
 
 ## Local FASTQ files
 If you intend to use local FASTQ files that are not available on the SRA in conjunction with AMALGKIT, you must first utilize [`amalgkit integrate`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-integrate) to generate a `metadata.tsv` file containing all pertinent details. Once this is done, `amalgkit getfastq` will be able to process the local files using [fastp](https://github.com/OpenGene/fastp) and carry out other subsequent steps in the same manner as it would for FASTQ files derived from the SRA.

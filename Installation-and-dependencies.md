@@ -31,7 +31,7 @@ To unlock the full functionalities of AMALGKIT subcommands, additional packages 
 
 #### `amalgkit getfastq`
 - [SeqKit](https://github.com/shenwei356/seqkit)
-- [parallel-fastq-dump](https://github.com/rvalieris/parallel-fastq-dump) for `--pfd yes` (default)
+- [fasterq-dump](https://github.com/ncbi/sra-tools) from SRA Toolkit
 - [fastp](https://github.com/OpenGene/fastp) for `--fastp yes` (default)
 
 #### `amalgkit quant`
@@ -75,4 +75,3 @@ With `conda,` try `conda install bioconductor-pcamethods r-colorspace r-rcolorbr
 
 #### `amalgkit sanity`
 - Nothing
-
