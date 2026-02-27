@@ -8,72 +8,28 @@ pip install git+https://github.com/kfuku52/amalgkit
 amalgkit -h
 ```
 
-## Dependency
+## Dependencies
+This page lists dependencies in one consolidated matrix (package/tool-first).  
+Dropped dependencies are removed from this list.
 
-### Installed by default
-The following packages are installed together with AMALGKIT by `pip`.
-* [biopython](https://biopython.org/)
-* [numpy](https://github.com/numpy/numpy)
-* [pandas](https://github.com/pandas-dev/pandas)
-* [lxml](https://lxml.de/)
+| Package / tool | Type | Used in step(s) | Required when |
+| --- | --- | --- | --- |
+| [numpy](https://github.com/numpy/numpy) | Python package | Core Python commands (metadata, select, integrate, getfastq, quant, merge, busco, cstmm, csca, curate, sanity, dataset, config) | Always |
+| [pandas](https://github.com/pandas-dev/pandas) | Python package | Core Python commands (metadata, select, integrate, getfastq, quant, merge, busco, cstmm, csca, curate, sanity, dataset, config) | Always |
+| [biopython](https://biopython.org/) | Python package | Core Python commands (metadata, select, integrate, getfastq, quant, merge, busco, cstmm, csca, curate, sanity, dataset, config) | Always |
+| [ete4](https://github.com/etetoolkit/ete) | Python package | `amalgkit getfastq` (taxonomy handling for contaminant filtering and metadata lineage expansion) | Always installed with pip package; functionally needed for taxonomy-aware paths |
+| [SeqKit](https://github.com/shenwei356/seqkit) | External tool | `amalgkit getfastq`, `amalgkit integrate` | Required for `getfastq`; recommended for fast/accurate FASTQ stats in `integrate` |
+| [fasterq-dump](https://github.com/ncbi/sra-tools) | External tool | `amalgkit getfastq` | Required (public SRA extraction path) |
+| [fastp](https://github.com/OpenGene/fastp) | External tool | `amalgkit getfastq` | Required when `--fastp yes` (default) |
+| [MMseqs2](https://github.com/soedinglab/MMseqs2) | External tool | `amalgkit getfastq` | Required when `--rrna_filter yes` and/or `--contam_filter yes` |
+| [kallisto](https://github.com/pachterlab/kallisto) | External tool | `amalgkit quant` | Required for `quant` |
+| [busco](https://busco.ezlab.org/) | External tool | `amalgkit busco` | Required when `--tool busco` (or when auto-select picks `busco`) |
+| [compleasm](https://github.com/huangnengCSU/compleasm) | External tool | `amalgkit busco` | Required when `--tool compleasm` (or when auto-select picks `compleasm`) |
+| [R](https://www.r-project.org/) + `Rscript` | Runtime | `amalgkit merge`, `amalgkit cstmm`, `amalgkit csca`, `amalgkit curate` | Required for these R-backed steps |
+| [ggplot2](https://ggplot2.tidyverse.org/) | R package | `amalgkit merge`, `amalgkit cstmm`, `amalgkit csca` | Required for plotting/report outputs |
+| [edgeR](https://anaconda.org/bioconda/bioconductor-edger) | R package | `amalgkit cstmm` | Required for TMM normalization |
+| [Rtsne](https://anaconda.org/conda-forge/r-rtsne) | R package | `amalgkit csca`, `amalgkit curate` | Required for t-SNE |
+| [RUVSeq](https://anaconda.org/bioconda/bioconductor-ruvseq) | R package | `amalgkit curate` | Required when `--batch_effect_alg ruvseq` |
+| [sva](https://anaconda.org/bioconda/bioconductor-sva) | R package | `amalgkit curate` | Required when `--batch_effect_alg sva` or `combatseq` |
 
-### Additional dependencies
-To unlock the full functionalities of AMALGKIT subcommands, additional packages are necessary. Most (if not all) packages are available from [Bioconda](https://bioconda.github.io/), and we constantly test the compatibility of AMALGKIT with their recent releases.
-
-#### `amalgkit config`
-- Nothing
-
-#### `amalgkit metadata`
-- Nothing
-
-#### `amalgkit integrate`
-- [SeqKit](https://github.com/shenwei356/seqkit)
-
-#### `amalgkit getfastq`
-- [SeqKit](https://github.com/shenwei356/seqkit)
-- [fasterq-dump](https://github.com/ncbi/sra-tools) from SRA Toolkit
-- [fastp](https://github.com/OpenGene/fastp) for `--fastp yes` (default)
-- [MMseqs2](https://github.com/soedinglab/MMseqs2) for `--rrna_filter yes` and/or `--contam_filter yes`
-- [ete4](https://github.com/etetoolkit/ete) for taxonomy-aware contaminant filtering (`--contam_filter yes`)
-
-#### `amalgkit quant`
-- [kallisto](https://github.com/pachterlab/kallisto)
-
-#### `amalgkit merge`
-- Nothing
-
-#### `amalgkit cstmm`
-- [R](https://www.r-project.org), with libraries:
-  - [edgeR](https://anaconda.org/bioconda/bioconductor-edger)
-  - ggplot2
-
-#### `amalgkit curate`
-With `conda,` try `conda install bioconductor-pcamethods r-colorspace r-rcolorbrewer bioconductor-sva bioconductor-ruvseq r-mass r-nmf r-dendextend r-amap r-pvclust r-rtsne`.
-- [R](https://www.r-project.org), with libraries:
-  - [pcaMethods](https://anaconda.org/bioconda/bioconductor-pcamethods)
-  - [colorspace](https://anaconda.org/r/r-colorspace)
-  - [RColorBrewer](https://anaconda.org/r/r-rcolorbrewer)
-  - [sva](https://anaconda.org/bioconda/bioconductor-sva)
-  - [RUVseq](https://anaconda.org/bioconda/bioconductor-ruvseq)
-  - [MASS](https://anaconda.org/r/r-mass)
-  - [NMF](https://anaconda.org/r/r-nmf)
-  - [dendextend](https://anaconda.org/conda-forge/r-dendextend)
-  - [amap](https://anaconda.org/bioconda/amap)
-  - [pvclust](https://anaconda.org/conda-forge/r-pvclust)
-  - [Rtsne](https://anaconda.org/conda-forge/r-rtsne)
-
-#### `amalgkit csca`
-- [R](https://www.r-project.org), with libraries:
-  - amap
-  - RColorBrewer
-  - colorspace
-  - dendextend
-  - NMF
-  - MASS
-  - pvclust
-  - Rtsne
-  - ggplot2
-  - patchwork
-
-#### `amalgkit sanity`
-- Nothing
+Commands that require no additional external tools beyond the core Python packages are: `amalgkit config`, `amalgkit metadata`, `amalgkit select`, `amalgkit dataset`, and `amalgkit sanity`.
