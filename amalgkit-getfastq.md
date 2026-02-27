@@ -1,9 +1,12 @@
 ## Overview
 
-The `amalgkit getfastq` command serves two primary purposes:
+The `amalgkit getfastq` command serves three primary purposes:
 
 1. Retrieving SRA data and extracting FASTQ files.
 2. Quality control of FASTQ files using [`fastp`](https://github.com/OpenGene/fastp).
+3. Optional filtering with MMseqs2:
+   - rRNA removal (`--rrna_filter yes`)
+   - taxonomy-aware contaminant removal (`--contam_filter yes`)
 
 To operate, `amalgkit getfastq` requires a metadata table (`--metadata`) produced from one or more of the following commands: [`amalgkit metadata`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-metadata), [`amalgkit integrate`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-integrate), or [`amalgkit select`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-select). Alternatively, you can input a specific BioProject, BioSample, or SRA ID directly using `--id`, which will generate the corresponding RNA-seq fastq files.
 
@@ -26,9 +29,18 @@ amalgkit getfastq --id DRR461654
 With `amalgkit getfastq`, when a target FASTQ size is set using `--max_bp`, a unique two-step extraction process is initiated:
 
 1. **First-round extraction:** During this phase, AMALGKIT attempts to extract a FASTQ file that exactly matches the target size specified.
-2. **Second-round compensatory extraction:** Since there are inherent losses during the processing by [fasterq-dump](https://github.com/ncbi/sra-tools) and [fastp](https://github.com/OpenGene/fastp), AMALGKIT factors in this loss. It then initiates a second round of extraction to supplement the FASTQ reads. This ensures the cumulative data size closely aligns with the target size.
+2. **Second-round compensatory extraction:** Since there are inherent losses during processing by [fasterq-dump](https://github.com/ncbi/sra-tools), [fastp](https://github.com/OpenGene/fastp), and optional downstream filters (rRNA/contaminant removal), AMALGKIT factors in this loss. It then initiates a second round of extraction to supplement the FASTQ reads. This ensures the cumulative data size closely aligns with the target size.
 
 This two-fold approach ensures precision while maximizing data utility. This feature is available only for data derived from the SRA and not for private FASTQ files.
+
+## Interpreting `getfastq_stats.tsv`
+`getfastq_stats.tsv` contains both count and base metrics. For paired-end libraries, count columns can use different units depending on the stage:
+
+- `num_dumped`, `num_written`, `num_rrna_in/out`, and `num_contam_in/out`: spot counts (paired-end spots = read pairs)
+- `num_fastp_in/out`: read counts reported by `fastp` (mates counted separately in paired-end data)
+- `bp_*`: total bases
+
+For stage-by-stage removal fractions, `bp_*` columns are the safest values to compare across all stages.
 
 ## Cloud options
 At present, `amalgkit getfastq` can retrieve samples from three cloud storage services: Amazon (AWS), Google (GCP), and NCBI. While AWS and GCP access might be subject to location constraints and other factors, by default, `amalgkit getfastq` will attempt to download a sample from one of these services. If the sample is not available from the initially chosen service, AMALGKIT will try the next one. If download fails from all configured cloud services, `amalgkit getfastq` exits with an error.

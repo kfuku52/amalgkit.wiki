@@ -33,6 +33,8 @@ To unlock the full functionalities of AMALGKIT subcommands, additional packages 
 - [SeqKit](https://github.com/shenwei356/seqkit)
 - [fasterq-dump](https://github.com/ncbi/sra-tools) from SRA Toolkit
 - [fastp](https://github.com/OpenGene/fastp) for `--fastp yes` (default)
+- [MMseqs2](https://github.com/soedinglab/MMseqs2) for `--rrna_filter yes` and/or `--contam_filter yes`
+- [ete4](https://github.com/etetoolkit/ete) for taxonomy-aware contaminant filtering (`--contam_filter yes`)
 
 #### `amalgkit quant`
 - [kallisto](https://github.com/pachterlab/kallisto)
