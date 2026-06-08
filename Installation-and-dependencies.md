@@ -1,35 +1,75 @@
 ## Installation
-AMALGKIT runs on [python 3](https://www.python.org/) and uses [pip](https://pypi.org/project/pip/) for installation.
-```
-# Installation with pip
-pip install git+https://github.com/kfuku52/amalgkit
 
-# This should show complete options
+AMALGKIT runs on Python 3.9 or later.
+
+```bash
+mamba install -c bioconda amalgkit
+
+# Or install the latest GitHub version:
+pip install git+https://github.com/kfuku52/amalgkit
 amalgkit -h
 ```
 
-## Dependencies
-This page lists dependencies in one consolidated matrix (package/tool-first).  
-Dropped dependencies are removed from this list.
+## Runtime model
 
-| Package / tool | Type | Used in step(s) | Required when |
-| --- | --- | --- | --- |
-| [numpy](https://github.com/numpy/numpy) | Python package | Core Python commands (metadata, select, integrate, getfastq, quant, merge, busco, cstmm, csca, curate, sanity, dataset, config) | Always |
-| [pandas](https://github.com/pandas-dev/pandas) | Python package | Core Python commands (metadata, select, integrate, getfastq, quant, merge, busco, cstmm, csca, curate, sanity, dataset, config) | Always |
-| [biopython](https://biopython.org/) | Python package | Core Python commands (metadata, select, integrate, getfastq, quant, merge, busco, cstmm, csca, curate, sanity, dataset, config) | Always |
-| [ete4](https://github.com/etetoolkit/ete) | Python package | `amalgkit getfastq` (taxonomy handling for contaminant filtering and metadata lineage expansion) | Always installed with pip package; functionally needed for taxonomy-aware paths |
-| [SeqKit](https://github.com/shenwei356/seqkit) | External tool | `amalgkit getfastq`, `amalgkit integrate` | Required for `getfastq`; recommended for fast/accurate FASTQ stats in `integrate` |
-| [fasterq-dump](https://github.com/ncbi/sra-tools) | External tool | `amalgkit getfastq` | Required (public SRA extraction path) |
-| [fastp](https://github.com/OpenGene/fastp) | External tool | `amalgkit getfastq` | Required when `--fastp yes` (default) |
-| [MMseqs2](https://github.com/soedinglab/MMseqs2) | External tool | `amalgkit getfastq` | Required when `--rrna_filter yes` and/or `--contam_filter yes` |
-| [kallisto](https://github.com/pachterlab/kallisto) | External tool | `amalgkit quant` | Required for `quant` |
-| [busco](https://busco.ezlab.org/) | External tool | `amalgkit busco` | Required when `--tool busco` (or when auto-select picks `busco`) |
-| [compleasm](https://github.com/huangnengCSU/compleasm) | External tool | `amalgkit busco` | Required when `--tool compleasm` (or when auto-select picks `compleasm`) |
-| [R](https://www.r-project.org/) + `Rscript` | Runtime | `amalgkit merge`, `amalgkit cstmm`, `amalgkit csca`, `amalgkit curate` | Required for these R-backed steps |
-| [ggplot2](https://ggplot2.tidyverse.org/) | R package | `amalgkit merge`, `amalgkit cstmm`, `amalgkit csca` | Required for plotting/report outputs |
-| [edgeR](https://anaconda.org/bioconda/bioconductor-edger) | R package | `amalgkit cstmm` | Required for TMM normalization |
-| [Rtsne](https://anaconda.org/conda-forge/r-rtsne) | R package | `amalgkit csca`, `amalgkit curate` | Required for t-SNE |
-| [RUVSeq](https://anaconda.org/bioconda/bioconductor-ruvseq) | R package | `amalgkit curate` | Required when `--batch_effect_alg ruvseq` |
-| [sva](https://anaconda.org/bioconda/bioconductor-sva) | R package | `amalgkit curate` | Required when `--batch_effect_alg sva` or `combatseq` |
+Current releases are Python-only. `R`, `Rscript`, and R packages are not required for `merge`, `cstmm`, `wsfilter`, `csfilter`, or `finalize`.
 
-Commands that require no additional external tools beyond the core Python packages are: `amalgkit config`, `amalgkit metadata`, `amalgkit select`, `amalgkit dataset`, and `amalgkit sanity`.
+## Python packages installed with AMALGKIT
+
+| Package | Used for | Required when |
+| --- | --- | --- |
+| [numpy](https://github.com/numpy/numpy) | core array operations | always |
+| [pandas](https://github.com/pandas-dev/pandas) | metadata and table I/O | always |
+| [scipy](https://scipy.org/) | statistics and linear algebra | always |
+| [matplotlib](https://matplotlib.org/) | PDF and figure generation | always |
+| [statsmodels](https://www.statsmodels.org/) | GLM fitting for `ruvseq` and `latent_glm` backends | always |
+| [inmoose](https://inmoose.readthedocs.io/) | `combatseq` backend | always |
+| [biopython](https://biopython.org/) | sequence utilities | always |
+| [ete4](https://github.com/etetoolkit/ete) | taxonomy utilities used by `getfastq` | always |
+
+## External tools
+
+| Tool | Used in step(s) | Required when |
+| --- | --- | --- |
+| [SeqKit](https://github.com/shenwei356/seqkit) | `amalgkit integrate`, `amalgkit getfastq` | recommended for `integrate`; used by `getfastq` workflows |
+| [fasterq-dump](https://github.com/ncbi/sra-tools) | `amalgkit getfastq` | required for public SRA download |
+| [fastp](https://github.com/OpenGene/fastp) | `amalgkit getfastq` | required when `--fastp yes` (default) |
+| [MMseqs2](https://github.com/soedinglab/MMseqs2) | `amalgkit getfastq` | required when `--rrna_filter yes` or `--contam_filter yes` |
+| [kallisto](https://github.com/pachterlab/kallisto) | `amalgkit quant` | required for short-read quantification |
+| [oarfish](https://github.com/COMBINE-lab/oarfish) | `amalgkit quant` | required for long-read quantification when `--quant_backend oarfish` or auto-selects oarfish |
+| [BUSCO](https://busco.ezlab.org/) | `amalgkit busco` | required when `--tool busco` |
+| [compleasm](https://github.com/huangnengCSU/compleasm) | `amalgkit busco` | required when `--tool compleasm` |
+
+## Commands with no extra external tool requirement
+
+Beyond the Python packages above, these commands do not require additional executables:
+
+- `amalgkit dataset`
+- `amalgkit metadata`
+- `amalgkit select`
+- `amalgkit merge`
+- `amalgkit cstmm` if BUSCO or orthogroup inputs are already available
+- `amalgkit wsfilter`
+- `amalgkit csfilter`
+- `amalgkit finalize`
+- `amalgkit sanity`
+- `amalgkit rerun` for targets that do not invoke external download, quantification, or BUSCO tools
+
+## Selection rule files
+
+`amalgkit config` has been removed. Use `amalgkit dataset --rule_set base|test|plantae|vertebrate --out_dir ./ --overwrite yes` to export a bundled `select_rules.tsv`, then edit that TSV before running `amalgkit select`.
+
+## Notes on batch correction
+
+`amalgkit finalize` provides Python implementations for:
+
+- `--batch_effect_alg sva`
+- `--batch_effect_alg ruvseq`
+- `--batch_effect_alg combatseq`
+- `--batch_effect_alg latent_glm`
+
+Example:
+
+```bash
+amalgkit finalize --out_dir ./ --metadata ./csfilter/metadata.tsv --batch_effect_alg latent_glm
+```

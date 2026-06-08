@@ -1,35 +1,68 @@
 ## Overview
-The command amalgkit metadata scans the [NCBI SRA database](https://www.ncbi.nlm.nih.gov/sra) to retrieve metadata based on specific query information defined by the `--search_string` option. An active Internet connection is essential for this operation. The result of this query is stored in the output file `metadata.tsv`, where each row signifies a single SRA sample and includes diverse details such as species, tissue, treatment, BioProject ID, and more. This output offers a comprehensive overview of the data available for the given query, furnishing the necessary information for both data retrieval and subsequent analyses. Other subfunctions within the AMALGKIT toolset depend on the output from `amalgkit metadata`. For guidance on the available configurations of `--search_string`, please refer to [NCBI's instruction on the Entrez search](https://www.ncbi.nlm.nih.gov/books/NBK25499/).
 
-## Example command
+`amalgkit metadata` queries the NCBI SRA and writes `metadata.tsv`, the main sample sheet used by downstream AMALGKIT commands.
+
+## Example
+
+Single query:
+
+```bash
+amalgkit metadata \
+    --out_dir ./ \
+    --entrez_email example@email.com \
+    --search_string '("platform illumina"[Properties]) AND ("type rnaseq"[Filter])'
 ```
-amalgkit metadata  --out_dir "./" --entrez_email "example@email.com" --search_string '("platform illumina"[Properties]) AND ("type rnaseq"[Filter]) AND ("Nepenthaceae"[Organism]) NOT ("DNA"[Source])'
+
+Species-wise batch query:
+
+```bash
+amalgkit dataset --name init --out_dir ./work
+amalgkit metadata \
+    --out_dir ./work \
+    --species_tsv ./work/species.tsv \
+    --organ_terms_tsv ./work/organ_terms.tsv \
+    --mode title_union \
+    --entrez_email example@email.com
 ```
 
-## Example output (`metadata.tsv`)
+`--species_tsv` requires a `scientific_name` column. `--organ_terms_tsv` can provide `sample_group` and semicolon-separated `title_terms` for `title_union` and `title_split` query modes.
 
-|scientific_name|curate_group|tissue|genotype|sex|age|treatment|source_name|is_sampled|is_qualified|exclusion|protocol|bioproject|biosample|experiment|run|sra_primary|sra_sample|sra_study|study_title|exp_title|design|sample_title|sample_description|lib_name|lib_layout|lib_strategy|lib_source|lib_selection|instrument|total_spots|total_bases|size|nominal_length|nominal_sdev|spot_length|read_index|read_class|read_type|base_coord|lab|center|submitter_id|pubmed_id|taxid|published_date|biomaterial_provider|cell|location|antibody|batch|misc|NCBI_Link|AWS_Link|GCP_Link|sample_name|collected_by|collection_date|cultivar|dev_stage|ecotype|geo_loc_name|isolate|replicate|sample_type|biosamplemodel|lat_lon|ena_first_public|ena_last_update|external_id|insdc_center_alias|insdc_center_name|insdc_first_public|insdc_last_update|insdc_status|tissue_type|sequencer|source_mat_id|env_biome|
-|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|:----|
-|Nepenthes ventricosa x Nepenthes alata|mature flower|mature flower| |female|not collected|no treatment| | | |no| |PRJDB15224|SAMD00599271|DRX445998|DRR461739|DRA016179|DRS311784|DRP010144|Whole genome ...|matureFlowerF6| |matureFlowerF6| |FMF6|paired|RNA-Seq|TRANSCRIPTOMIC|PolyA|Illumina NovaSeq 6000|36642925|10992877500|4174231355|275| | | | | | |Botany I|University of Wuerzburg|DRA016179| |1744888|2023-06-15 15:09| | | | | | |https://sra-downloadb.be-md.ncbi.nlm.nih.gov/sos4/sra-pub-zq-7/DRR000/461/DRR461739/DRR461739.lite.1|https://sra-pub-run-odp.s3.amazonaws.com/sra/DRR461739/DRR461739|gs://sra-pub-zq-6/DRR461739/DRR461739.lite.1|FMF6|Franziska Saul|2021-12-03|not collected|not collected|not collected|Germany:Wuerzburg|FF006_KF2023|6|tissue sample|Plant| | | | | | | | | | | | | |
-|Nepenthes ventricosa x Nepenthes alata|mature flower|mature flower| |female|not collected|no treatment| | | |no| |PRJDB15224|SAMD00599270|DRX445997|DRR461738|DRA016179|DRS311783|DRP010144|Whole genome ...|matureFlowerF5| |matureFlowerF5| |FMF2|paired|RNA-Seq|TRANSCRIPTOMIC|PolyA|Illumina NovaSeq 6000|30208700|9062610000|3494050055|275| | | | | | |Botany I|University of Wuerzburg|DRA016179| |1744888|2023-06-15 15:09| | | | | | |https://sra-downloadb.be-md.ncbi.nlm.nih.gov/sos4/sra-pub-zq-7/DRR000/461/DRR461738/DRR461738.lite.1|https://sra-pub-run-odp.s3.amazonaws.com/sra/DRR461738/DRR461738|gs://sra-pub-zq-6/DRR461738/DRR461738.lite.1|FMF2|Franziska Saul|2021-12-03|not collected|not collected|not collected|Germany:Wuerzburg|FF002_KF2023|5|tissue sample|Plant| | | | | | | | | | | | | |
-|Nepenthes minima|flower bud|flower bud| |female|not collected|no treatment| | | |no| |PRJDB15224|SAMD00599261|DRX445988|DRR461729|DRA016179|DRS311774|DRP010144|Whole genome ...|flowerBudF2| |flowerBudF2| |FFB12|paired|RNA-Seq|TRANSCRIPTOMIC|PolyA|Illumina NovaSeq 6000|37336869|11201060700|4404065447|275| | | | | | |Botany I|University of Wuerzburg|DRA016179| |2508733|2023-06-15 15:09| | | | | | |https://sra-downloadb.be-md.ncbi.nlm.nih.gov/sos4/sra-pub-zq-7/DRR000/461/DRR461729/DRR461729.lite.1|https://sra-pub-run-odp.s3.amazonaws.com/sra/DRR461729/DRR461729|gs://sra-pub-zq-6/DRR461729/DRR461729.lite.1|FFB12|Franziska Saul|2021-11-09|not collected|not collected|not collected|Germany:Wuerzburg|FF012_KF2023|2|tissue sample|Plant| | | | | | | | | | | | | |
-|Nepenthes gracilis|root|root| |not determined|not collected|no treatment| | | |no| |PRJDB15224|SAMD00599259|DRX445986|DRR461727|DRA016179|DRS311772|DRP010144|Whole genome ...|root_3| |root_3| |R3|paired|RNA-Seq|TRANSCRIPTOMIC|PolyA|Illumina NovaSeq 6000|32883438|9865031400|3805811737|275| | | | | | |Botany I|University of Wuerzburg|DRA016179| |150966|2023-06-15 15:09| | | | | | |https://sra-downloadb.be-md.ncbi.nlm.nih.gov/sos4/sra-pub-zq-7/DRR000/461/DRR461727/DRR461727.lite.1|https://sra-pub-run-odp.s3.amazonaws.com/sra/DRR461727/DRR461727|gs://sra-pub-zq-6/DRR461727/DRR461727.lite.1|R3|Franziska Saul|2020-11-26|not collected|not collected|not collected|Germany:Wuerzburg|not collected|3|tissue sample|Plant| | | | | | | | | | | | | |
+## Important columns to review manually
 
-## Manual curation
-Clean metadata is a cornerstone of successful analysis with AMALGKIT. The values that are particularly important at this stage include `scientific_name`, `curate_group`, and `exclusion`. You can open the metadata.tsv file using Excel or similar programs and manually edit the values in individual cells.
+- `scientific_name`
+- `sample_group`
+- `exclusion`
+- `bioproject`
 
-### `scientific_name`
-The [`amalgkit merge`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-merge) step and subsequent processes simultaneously process RNA-seq data from the same species, gathering information based on the names provided in the `scientific_name` column. If you intend to use the same reference transcriptome for a specific group of samples, ensure that they have matching `scientific_name` values.
+## Why `sample_group` matters
 
-### `curate_group`
-The command [`amalgkit curate`](https://github.com/kfuku52/amalgkit/wiki/amalgkit-curate) filters out outliers and unwanted biases while preserving gene expression structures that align with the sample groups specified by the `curate_group` columns. If you want certain samples to be grouped during this step, make sure they have the same `curate_group` values.
+`sample_group` is the main biological grouping column used by:
 
-### `exclusion`
-By default, all samples are marked as `no` in the `exclusion` column. If you want to exclude a particular sample from the analysis, you can either delete the row or change the value in the `exclusion` column. AMALGKIT will disregard that sample if the exclusion value is anything other than `no`. You can replace `no` with any value, such as `manually_removed`. If you later decide that the sample is actually needed, you can revert its `exclusion` value to `no`, allowing AMALGKIT to include it in the analysis.
+- `amalgkit select`
+- `amalgkit wsfilter`
+- `amalgkit csfilter`
+- `amalgkit finalize`
 
-## Integrating private FASTQ files
-While the `amalgkit metadata` command retrieves database metadata, you can also integrate your local FASTQ files into the metadata.tsv file. This integration allows you to process both the database and local data simultaneously within the downstream AMALGKIT subfunctions. For more details on how to accomplish this integration, please refer to the [amalgkit integrate guide](https://github.com/kfuku52/amalgkit/wiki/amalgkit-integrate).
+If multiple samples should be treated as the same biological group, make sure they share the same `sample_group` value.
 
-## Automatic sample selection
-If the `metadata.tsv` file contains data that you don't wish to retain, and manual removal seems too laborious, you can utilize the `amalgkit select` command to facilitate this task. This command provides a more efficient way to filter and manage the data according to your specific requirements. For detailed instructions on how to use this command, please refer to the [amalgkit select guide](https://github.com/kfuku52/amalgkit/wiki/amalgkit-select).
+## Why `scientific_name` matters
 
+Samples with the same `scientific_name` are merged and processed together in species-level steps such as `merge`, `cstmm`, `wsfilter`, and `finalize`.
+
+## Why `exclusion` matters
+
+Rows with `exclusion != no` are skipped by downstream processing.
+
+## Example simplified columns
+
+| scientific_name | sample_group | bioproject | run | exclusion |
+| --- | --- | --- | --- | --- |
+| Nepenthes minima | flower_bud | PRJDB15224 | DRR461729 | no |
+| Nepenthes gracilis | root | PRJDB15224 | DRR461727 | no |
+
+## Related commands
+
+- [amalgkit dataset](https://github.com/kfuku52/amalgkit/wiki/amalgkit-dataset)
+- [amalgkit select](https://github.com/kfuku52/amalgkit/wiki/amalgkit-select)
+- [amalgkit integrate](https://github.com/kfuku52/amalgkit/wiki/amalgkit-integrate)
+- [amalgkit finalize](https://github.com/kfuku52/amalgkit/wiki/amalgkit-finalize)
