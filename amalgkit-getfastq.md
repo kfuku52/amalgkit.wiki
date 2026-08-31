@@ -2,6 +2,11 @@
 
 `amalgkit getfastq` turns selected metadata rows into processed FASTQ files. For public data, it downloads SRA objects and extracts FASTQ with `fasterq-dump`. For private data prepared by `integrate`, it stages local FASTQ files into the same workflow.
 
+Startup checks require `fasterq-dump` from `sra-tools >= 3` and SeqKit even for
+private-only runs. Fastp is required unless `--fastp no` is used. See
+[installation and dependencies](https://github.com/kfuku52/amalgkit/wiki/Installation-and-dependencies).
+After `integrate`, pass its generated output path explicitly with `--metadata`.
+
 Optional processing includes:
 
 - `fastp`
@@ -58,6 +63,12 @@ Provider concurrency caps use `--download_lock_dir`, which defaults to `out_dir/
 
 Set a cap to `0` or `auto` to disable throttling.
 
+Provider-slot waits are bounded by `--sra_download_wait_timeout_seconds` (default 86,400 seconds),
+and each transfer is bounded by `--sra_download_transfer_timeout_seconds` (default 21,600 seconds).
+Downloaded files must be non-empty. Transfer, TLS, HTTP, or malformed-provider failures move on to the
+next enabled source instead of aborting the entire fallback chain. ENA locations are taken from its
+official filereport fields; AMALGKIT does not synthesize an `.sra` URL.
+
 ## FASTQ Processing
 
 Common options:
@@ -65,11 +76,17 @@ Common options:
 | Option | Default | Use |
 | --- | --- | --- |
 | `--layout single/paired/auto` | `auto` | choose library layout |
+| `--treat_identical_paired_as_single yes/no` | `no` | sample up to 2,000 pairs across the FASTQ and remove read2 when at least 99% of the sample is identical |
 | `--max_bp` | very large | target number of bases to extract |
 | `--min_read_length` | `25` | minimum read length forwarded through processing |
 | `--fastp yes/no` | `yes` | run `fastp` |
 | `--remove_sra yes/no` | `yes` | remove downloaded SRA files after extraction |
 | `--remove_tmp yes/no` | `yes` | remove temporary files |
+
+Identical-pair conversion is opt-in because it removes read2. For seekable FASTQ files, AMALGKIT
+samples 16 distributed windows without scanning every record. Gzip inputs use deterministic reservoir
+sampling across the compressed stream. A sampled identity rate of at least 99% triggers conversion;
+there is no subsequent full-file identity check.
 
 When `--max_bp` is set, AMALGKIT can run a compensatory two-step extraction for public SRA-derived data:
 
@@ -77,6 +94,29 @@ When `--max_bp` is set, AMALGKIT can run a compensatory two-step extraction for 
 2. a second round compensates for reads lost during extraction or filtering
 
 This compensation is for public SRA-derived runs, not private FASTQ files.
+
+## Restarting an Interrupted Run
+
+With the default `--redo no`, `getfastq` resumes independently for each SRA run. A run is skipped only
+when its final FASTQ files, paired-record counts, `getfastq_stats.tsv`, saved processing phase, and an
+execution fingerprint covering target size, filters, mate conversion, and relevant run metadata are consistent. Legacy
+outputs produced by the same resumable format but interrupted before the state file was written are
+fully validated once and then adopted.
+
+Starting with 0.16.74, resume schema 3 includes
+`--treat_identical_paired_as_single`. States from schemas 1 and 2 cannot prove
+that option's setting and are invalidated; the first run after upgrading may
+therefore reprocess FASTQs. Downloaded `.sra` files are retained. Unmarked legacy
+outputs are not adopted when mate conversion is requested. Changing this option
+on a completed run also triggers reprocessing instead of silently skipping it.
+
+The first-round and complete phases are written atomically to `getfastq_run_state.json` inside each run
+directory. An interrupted second round is deliberately restarted for that run because its FASTQ merge
+may be partial. Changing a semantic option invalidates only affected run directories; downloaded `.sra`
+files and valid outputs for other runs remain available. After every requested run reaches the complete
+phase, `getfastq/getfastq_completion.json` records the validated run set for workflow-level checks.
+
+Use `--redo yes` to discard the resumable products and reprocess every requested run.
 
 ## Optional MMseqs2 Filters
 
@@ -86,9 +126,23 @@ amalgkit getfastq --out_dir ./ --contam_filter yes --contam_filter_rank superkin
 amalgkit getfastq --out_dir ./ --filter_order rrna,contam,fastp
 ```
 
-`--rrna_filter yes` uses MMseqs2 with a SILVA database.
+`--rrna_filter yes` uses MMseqs2 with a SILVA database. After `mmseqs createdb`, AMALGKIT also runs
+`mmseqs createindex` and reuses that search index across runs. Before every rRNA search it verifies the
+index data, offset table, database type, and parameter marker. If any part is missing or incompatible,
+one process acquires a shared index lock, checks again, and rebuilds it while other processes wait.
 
-`--contam_filter yes` uses MMseqs2 taxonomy against a database such as UniRef90.
+Large FASTQ inputs are searched in synchronized spot chunks (`--rrna_filter_chunk_spots`, default
+5,000,000), so paired mates remain together and are removed together. Successful chunks are rewritten
+immediately and their MMseqs query databases are deleted. `--rrna_filter_memory_limit` (default `32G`)
+is forwarded to MMseqs `--split-memory-limit` for both index creation and search; this limits target-DB
+splitting rather than imposing a hard whole-process RSS limit. Its value must be a positive integer with
+an optional uppercase `B`, `K`, `M`, `G`, or `T` suffix, or `auto` to retain the MMseqs default.
+`--rrna_filter_jobs` defaults to 1, accepts `1`, `2`, or `auto`, and caps the number of simultaneously
+processed runs. On the first failed run, runs that have not started are not submitted.
+
+`--contam_filter yes` uses MMseqs2 taxonomy against a database such as UniRef90. It also processes
+synchronized chunks (`--contam_filter_chunk_spots`, default 5,000,000), bounding the in-memory set of
+contaminant read IDs and avoiding a full-size combined paired FASTQ.
 
 `--filter_order` accepts comma or `>` separators, such as `fastp,rrna,contam` or `rrna>contam>fastp`.
 
@@ -104,7 +158,9 @@ For stage-by-stage removal fractions, compare `bp_*` columns.
 
 ## Array Jobs
 
-`--batch` processes one selected metadata row by one-based index:
+`--batch` selects one run by one-based index after `is_sampled=yes` filtering,
+preserving metadata row order. Filter/finalize commands instead select species;
+see [batch selection](https://github.com/kfuku52/amalgkit/wiki/Metadata-and-normalization#what-does---batch-select).
 
 ```bash
 amalgkit getfastq --out_dir ./ --batch 3

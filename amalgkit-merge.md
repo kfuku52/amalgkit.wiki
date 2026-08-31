@@ -36,6 +36,16 @@ amalgkit merge \
 
 Rows with `exclusion != no` are ignored.
 
+Each abundance table must contain data rows, unique nonempty `target_id` values,
+and finite nonnegative effective lengths, counts and TPM. Invalid inputs stop
+the merge with the run, path and offending column in the error; previously
+published merge outputs remain intact. Validation shares the quant/sanity
+contract and does not reread abundance tables.
+
+Target identifiers remain text throughout quant, merge, orthology joins and
+normalization: `0001`, `1` and `NA` are distinct IDs. Empty cells are missing
+identifiers; numeric missing values are still rejected in abundance columns.
+
 ## Main Outputs
 
 For each species:
@@ -43,6 +53,15 @@ For each species:
 - `merge/<Species>/<Species>_est_counts.tsv`
 - `merge/<Species>/<Species>_eff_length.tsv`
 - `merge/<Species>/<Species>_tpm.tsv`
+- `merge/<Species>/<Species>_quant_model.tsv` (run, backend, and length model)
+
+`merge/metadata.tsv` is the metadata handoff to CSTMM or downstream filters.
+Oarfish uses `length_model=none`: its effective-length entries are unit
+placeholders, and its `tpm` values have no length correction. Preserve the
+quant-model sidecar and use `--norm log2p1-none` for Oarfish in downstream
+filters/finalization. See [metadata and normalization](https://github.com/kfuku52/amalgkit/wiki/Metadata-and-normalization)
+for backend-specific scales and CSTMM compatibility. The examples below use
+short-read, effective-length inputs.
 
 Summary PDFs are also produced at the merge level, including mapping, library-layout, duplication, insert-size, and expression summary plots.
 
