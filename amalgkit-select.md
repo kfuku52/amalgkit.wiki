@@ -11,6 +11,10 @@ It updates fields such as:
 
 Current releases use one TSV rule file. The former config-directory workflow has been removed.
 
+For GSA inputs, read-count checks can be deferred until getfastq measures the
+original FASTQs. See [GSA native inputs](./GSA-native-inputs) for the measured
+metadata snapshot and downstream handoff.
+
 ## Basic Use
 
 Create a starter rule file, review and edit it for your biological groups, then run `select`:
@@ -35,6 +39,16 @@ If `--select_rules_tsv inferred` is used, AMALGKIT reads:
 out_dir/select_rules.tsv
 ```
 
+Selection thresholds and `sampling_strategy` are configured by `parameter`
+rows in the TSV, not by similarly named CLI flags. The CLI exposes
+`--random_seed`, which takes precedence over the `random_seed` parameter in
+`select_rules.tsv`. When neither is supplied, the effective seed is 0; an
+explicit `--random_seed 0` overrides a nonzero rule-file seed.
+Before 0.16.94, the CLI default shadowed rule-file seeds; a nonzero rule-file
+seed now takes effect on rerun. Check the saved `sampling_seed` when comparing
+selections across versions.
+No environment variable overrides these selection parameters.
+
 ## Rule Stages
 
 `select_rules.tsv` uses stage rows to describe selection behavior:
@@ -49,6 +63,8 @@ out_dir/select_rules.tsv
 | `filter` | apply numeric or missing-value filters |
 | `dedup` | remove redundant records such as repeated BioSample entries |
 | `validate` | collect rule-validation hints |
+
+The default deduplication key is `(bioproject, biosample)`, retaining the run with the highest `total_spots`. This does not establish donor independence or remove cross-project duplicates. For downstream tau weighting, see [Tau and replicate aggregation](Tau-and-replicate-aggregation.md).
 
 Available bundled rule sets are `base`, `test`, `plantae`, and `vertebrate`.
 
@@ -116,7 +132,12 @@ For batch mode:
 - summary, queue, and manifest TSVs under `--out_dir`
 - species-specific selected metadata in batch workspaces
 
-Rows with `exclusion != no` or `is_sampled != yes` are skipped by downstream commands.
+Downstream processing honors populated selection columns: rows with
+`exclusion != no` or `is_sampled != yes` are skipped. As in `quant`, `merge`
+retains compatibility with metadata whose `is_sampled` column is absent or
+entirely blank. If any sampling flag is populated, only `yes` rows enter the
+merged matrices; flags ignore case and surrounding whitespace, and invalid
+nonempty values are rejected.
 
 In regular inferred-metadata mode, the first run creates
 `metadata/metadata_original.tsv`; later runs preserve and reload that baseline.

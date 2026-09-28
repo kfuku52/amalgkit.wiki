@@ -11,6 +11,10 @@ The merged tables are the standard input for:
 
 `merge` is Python-only in current releases.
 
+For GSA inputs, read-count checks can be deferred until getfastq measures the
+original FASTQs. See [GSA native inputs](./GSA-native-inputs) for the measured
+metadata snapshot and downstream handoff.
+
 ## Basic Use
 
 Use inferred metadata from `out_dir/metadata/metadata.tsv`:
@@ -34,13 +38,26 @@ amalgkit merge \
 - selected metadata
 - completed `quant` outputs for selected runs
 
-Rows with `exclusion != no` are ignored.
+Rows with `exclusion != no` are ignored. Populated `is_sampled` flags also
+restrict merged matrices to `yes` rows, including when old quant outputs remain
+after reselection. See [selection flags](amalgkit-select#main-outputs) for
+legacy metadata with absent or blank sampling flags.
+This selection check was fixed in 0.16.94. If an earlier merge included
+unselected runs, rerun `merge` and the affected downstream stages; upgrading
+does not rewrite existing results.
 
 Each abundance table must contain data rows, unique nonempty `target_id` values,
-and finite nonnegative effective lengths, counts and TPM. Invalid inputs stop
+and finite nonnegative reference lengths, effective lengths, counts and TPM.
+Each selected run also needs valid quant run-info JSON, including a mapping
+percentage from 0 to 100. Invalid inputs stop
 the merge with the run, path and offending column in the error; previously
 published merge outputs remain intact. Validation shares the quant/sanity
 contract and does not reread abundance tables.
+
+For confirmed older **kallisto** outputs that have no run-info JSON, pass
+`--legacy_kallisto_run_info`. This records `backend=kallisto` and
+`length_model=effective` for those runs. The option does not accept malformed
+JSON or relax validation for existing run-info files. Do not use it for Oarfish.
 
 Target identifiers remain text throughout quant, merge, orthology joins and
 normalization: `0001`, `1` and `NA` are distinct IDs. Empty cells are missing
@@ -55,10 +72,16 @@ For each species:
 - `merge/<Species>/<Species>_tpm.tsv`
 - `merge/<Species>/<Species>_quant_model.tsv` (run, backend, and length model)
 
+Each abundance matrix has a first column named `target_id` and one column per
+run with available quantification output. Counts can be fractional; effective
+lengths are in bases for kallisto. Missing quant files are reported and omitted,
+so a successful merge alone does not prove that every intended run is present.
+Compare matrix columns with the intended run list and run `amalgkit sanity`.
+
 `merge/metadata.tsv` is the metadata handoff to CSTMM or downstream filters.
 Oarfish uses `length_model=none`: its effective-length entries are unit
 placeholders, and its `tpm` values have no length correction. Preserve the
-quant-model sidecar and use `--norm log2p1-none` for Oarfish in downstream
+quant-model sidecar and use `--norm log2p1-cpm` for Oarfish in downstream
 filters/finalization. See [metadata and normalization](https://github.com/kfuku52/amalgkit/wiki/Metadata-and-normalization)
 for backend-specific scales and CSTMM compatibility. The examples below use
 short-read, effective-length inputs.

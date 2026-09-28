@@ -1,9 +1,16 @@
 ## Overview
 
-`amalgkit getfastq` turns selected metadata rows into processed FASTQ files. For public data, it downloads SRA objects and extracts FASTQ with `fasterq-dump`. For private data prepared by `integrate`, it stages local FASTQ files into the same workflow.
+`amalgkit getfastq` turns selected metadata rows into processed FASTQ files. For SRA data, it downloads SRA objects and extracts FASTQ with `fasterq-dump`. For public GSA, it downloads FASTQ directly. For private data prepared by `integrate`, it stages local FASTQ files into the same workflow.
 
-Startup checks require `fasterq-dump` from `sra-tools >= 3` and SeqKit even for
-private-only runs. Fastp is required unless `--fastp no` is used. See
+Private metadata flags are case-insensitive and ignore surrounding whitespace
+(`yes`, `YES`, and ` Yes ` are equivalent). Relative private FASTQ paths are
+resolved against the current working directory. Single-end input uses only
+`read1_path`; `read2_path` is ignored. Paired-end input requires both paths.
+Missing or non-file required inputs are rejected before staging any mate.
+
+
+Startup checks require SeqKit. SRA and private-input runs also require
+`fasterq-dump` from `sra-tools >= 3`; GSA-only runs do not. Fastp is required unless `--fastp no` is used. See
 [installation and dependencies](https://github.com/kfuku52/amalgkit/wiki/Installation-and-dependencies).
 After `integrate`, pass its generated output path explicitly with `--metadata`.
 
@@ -12,6 +19,9 @@ Optional processing includes:
 - `fastp`
 - MMseqs2 rRNA filtering
 - MMseqs2 contaminant filtering
+
+See [GSA native inputs](./GSA-native-inputs) for accession discovery, measured
+metadata, selection, original FASTQ caching, and resume.
 
 ## Inputs
 
@@ -50,6 +60,7 @@ By default, public downloads try enabled providers and continue to the next prov
 | GCP | `--gcp yes` |
 | ENA | `--ena yes` |
 | DDBJ for DRA accessions | `--ddbj yes` |
+| Public GSA FASTQ | selected automatically by GSA metadata or GSA accession |
 
 Provider concurrency caps use `--download_lock_dir`, which defaults to `out_dir/downloads/locks`.
 
@@ -60,6 +71,7 @@ Provider concurrency caps use `--download_lock_dir`, which defaults to `out_dir/
 | `--gcp_download_max_concurrency` | cap concurrent GCP downloads across processes |
 | `--ena_download_max_concurrency` | cap concurrent ENA downloads across processes |
 | `--ddbj_download_max_concurrency` | cap concurrent DDBJ downloads across processes |
+| `--gsa_download_max_concurrency` | cap concurrent GSA downloads across processes (default 2) |
 
 Set a cap to `0` or `auto` to disable throttling.
 
@@ -69,6 +81,12 @@ Downloaded files must be non-empty. Transfer, TLS, HTTP, or malformed-provider f
 next enabled source instead of aborting the entire fallback chain. ENA locations are taken from its
 official filereport fields; AMALGKIT does not synthesize an `.sra` URL.
 
+Public original FASTQ fallback validates ENA's per-file MD5 and byte count
+when available and reads the entire gzip stream, including all CRC trailers,
+before publishing or trimming it. One corrupt transfer is downloaded again;
+a second integrity failure stops that fallback without publishing the broken
+file. This transfer retry does not resubmit a scheduler job or skip any run.
+
 ## FASTQ Processing
 
 Common options:
@@ -77,7 +95,10 @@ Common options:
 | --- | --- | --- |
 | `--layout single/paired/auto` | `auto` | choose library layout |
 | `--treat_identical_paired_as_single yes/no` | `no` | sample up to 2,000 pairs across the FASTQ and remove read2 when at least 99% of the sample is identical |
-| `--max_bp` | very large | target number of bases to extract |
+| `--max_bp` | very large | approximate total target bases across runs; not a strict output cap |
+| `--sampling_method` | `contiguous` | limited extraction by contiguous interval or opt-in `random` spot sampling |
+| `--sampling_seed` | `0` | nonnegative random spot-sampling seed |
+| `--sampling_private yes/no` | `no` | include private FASTQs in the random-sampling budget |
 | `--min_read_length` | `25` | minimum read length forwarded through processing |
 | `--fastp yes/no` | `yes` | run `fastp` |
 | `--remove_sra yes/no` | `yes` | remove downloaded SRA files after extraction |
@@ -88,12 +109,14 @@ samples 16 distributed windows without scanning every record. Gzip inputs use de
 sampling across the compressed stream. A sampled identity rate of at least 99% triggers conversion;
 there is no subsequent full-file identity check.
 
-When `--max_bp` is set, AMALGKIT can run a compensatory two-step extraction for public SRA-derived data:
+When input exceeds `--max_bp`, AMALGKIT can run a compensatory two-step extraction for public SRA/GSA data:
 
 1. first-round extraction targets the requested size
 2. a second round compensates for reads lost during extraction or filtering
 
-This compensation is for public SRA-derived runs, not private FASTQ files.
+Private inputs use this compensation only with `--sampling_method random --sampling_private yes`.
+See [Read sampling and target sequence size](Read-sampling) for statistical interpretation,
+paired-end behavior, I/O costs, provenance, and validation limits.
 
 ## Restarting an Interrupted Run
 
@@ -148,13 +171,19 @@ contaminant read IDs and avoiding a full-size combined paired FASTQ.
 
 ## Output Statistics
 
-`getfastq_stats.tsv` contains count and base metrics. For paired-end libraries, count columns can use different units depending on stage:
+`out_dir/getfastq/<RUN>/getfastq_stats.tsv` contains one row per run, keyed
+by `run`; it is not a single workspace-level summary. `merge` imports these
+statistics into `merge/metadata.tsv`. The table contains count and base metrics. For paired-end libraries, count columns can use different units depending on stage:
 
 - `num_dumped`, `num_written`, `num_rrna_in/out`, and `num_contam_in/out`: spot counts
 - `num_fastp_in/out`: read counts reported by `fastp`
 - `bp_*`: total bases
 
 For stage-by-stage removal fractions, compare `bp_*` columns.
+`percent_fastp_filtered`, `percent_rrna_filtered`, and `percent_contam_filtered`
+are `100 * max(0, input_bp - output_bp) / input_bp` for that stage, not
+percentages of original reads. They are missing when input bases are zero or
+unavailable. `sec_*` values are elapsed seconds.
 
 ## Array Jobs
 

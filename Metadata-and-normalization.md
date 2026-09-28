@@ -40,10 +40,27 @@ its filtered descendants.
 
 ## Counts, lengths, and normalization
 
+Single-end kallisto fragment means/SDs and their sources are described in
+[quant](./amalgkit-quant#single-end-fragment-lengths). `nominal_length` and
+`nominal_sdev` originate from SRA experiment `LIBRARY_LAYOUT/PAIRED` attributes:
+submitted expected insert statistics, not FASTQ read lengths or verified run-level
+measurements. XML imports preserve their origin in `nominal_length_source` and
+`nominal_length_source_detail`. Selection retains `mean_insert_size` separately
+instead of concatenating different numeric values. Private/GSA read and spot
+statistics do not fill fragment parameters.
+Conflicting or similarly named SAMPLE fragment attributes are retained under
+`sample_attribute_*` during XML import, without changing the EXPERIMENT values.
+
+For measured or deliberately specified run-level values, use
+`fragment_length_mean`, `fragment_length_sd`, `fragment_length_source`, and
+`fragment_length_source_detail`. These columns survive metadata reordering and
+downstream handoffs. Quant records the resolved values and any 200/20 assumptions
+in each run-info JSON; changing input metadata does not rewrite historical results.
+
 | Quantification model | `abundance.tsv` / merged table meaning | Downstream normalization |
 | --- | --- | --- |
-| kallisto, `length_model=effective` | Estimated counts, effective lengths, length-normalized TPM | FPKM or TPM with raw `merge` counts; FPKM with CSTMM counts |
-| oarfish, `length_model=none` | Estimated counts; `length` is the reference annotation length, `eff_length` is a unit placeholder; `tpm` is count abundance per million, without length correction | Use `--norm log2p1-none` with CSTMM counts; raw `merge` counts also support CPM-like `*-tpm` |
+| kallisto, `length_model=effective` | Estimated counts, effective lengths, length-normalized TPM | FPKM or TPM with raw `merge` counts; FPKM or CPM with CSTMM counts |
+| oarfish, `length_model=none` | Estimated counts; `length` is the reference annotation length, `eff_length` is a unit placeholder; `tpm` is count abundance per million, without length correction | Use `--norm log2p1-cpm` with CSTMM counts; use `*-cpm` for raw `merge` counts as well |
 
 Oarfish's unit effective length does **not** make FPKM biologically defined.
 AMALGKIT rejects FPKM for this model. The adapter preserves a supplied `tpm`
@@ -60,17 +77,20 @@ For a long-read workflow after `merge`, explicitly use:
 
 ```bash
 amalgkit cstmm --out_dir ./ --dir_busco ./busco
-amalgkit wsfilter --out_dir ./ --metadata ./cstmm/metadata.tsv --norm log2p1-none
-amalgkit csfilter --out_dir ./ --metadata ./wsfilter/metadata.tsv --dir_busco ./busco --norm log2p1-none
-amalgkit finalize --out_dir ./ --metadata ./csfilter/metadata.tsv --batch_effect_alg no --norm log2p1-none
+amalgkit wsfilter --out_dir ./ --metadata ./cstmm/metadata.tsv --norm log2p1-cpm
+amalgkit csfilter --out_dir ./ --metadata ./wsfilter/metadata.tsv --dir_busco ./busco --norm log2p1-cpm
+amalgkit finalize --out_dir ./ --metadata ./csfilter/metadata.tsv --batch_effect_alg no --norm log2p1-cpm
 ```
 
 `*-none` uses estimated counts (already divided by TMM factors after CSTMM),
-with only the requested log transformation. This defines the input scale; it
-does not guarantee that samples from different library protocols are comparable.
+with only the requested log transformation. It does not remove sequencing-depth
+differences. `*-cpm` divides by the original library size and multiplies by one
+million. For CSTMM counts this is TMM-CPM: `1e6 * raw_count / (L * factor)`.
+`log2p1-cpm` means `log2(CPM + 1)`, not edgeR logCPM with its library-scaled
+prior count. Neither transformation guarantees comparability across protocols.
 
 CSTMM and TPM cannot be combined: dividing by each corrected library's column
-sum would cancel the TMM factor. For the same reason, FPKM from CSTMM counts
+sum would cancel the TMM factor. For the same reason, FPKM or CPM from CSTMM counts
 requires the **original** `tmm_library_size` in `cstmm/metadata.tsv` or a filtered
 descendant. AMALGKIT rejects missing or invalid library sizes instead of
 recomputing them from corrected counts. See
@@ -90,3 +110,11 @@ their published metadata and output directories are shared. Prefer internal
 parallelism with `--threads`, or separate output directories and explicit input
 paths for independent analyses. See
 [Parallel processing](https://github.com/kfuku52/amalgkit/wiki/Parallel-processing).
+
+Tau aggregation requires explicit replicate identities when using BioSample or donor weights. See [Tau and replicate aggregation](Tau-and-replicate-aggregation.md) for the `donor` metadata contract, project weighting, missing groups, and the distinction between linear tau inputs and transformed-scale mean tables.
+
+## Batch correction contract
+
+See [batch correction models and diagnostics](Batch-correction-models) for the
+whole-species skip policy, protected-design encoding, model scales, and schema 2
+outputs. Normalization and downstream aggregation retain their own definitions.

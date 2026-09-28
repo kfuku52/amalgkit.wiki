@@ -5,17 +5,21 @@ with additional macOS smoke tests. These pages describe the current default
 branch, which can be newer than GitHub Releases or Bioconda packages.
 
 ```bash
-mamba install -c conda-forge -c bioconda --strict-channel-priority amalgkit
+mamba create -n amalgkit -c conda-forge -c bioconda --strict-channel-priority amalgkit
+mamba activate amalgkit
 amalgkit -h
 ```
 
 Channel order and strict priority follow the
 [Bioconda installation guide](https://bioconda.github.io/index.html#with-conda).
 
-For the latest GitHub revision:
+Alternatively, for the latest GitHub revision, create an isolated Python
+environment (use a supported `python3` interpreter):
 
 ```bash
-pip install --upgrade git+https://github.com/kfuku52/amalgkit
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade git+https://github.com/kfuku52/amalgkit
 amalgkit help metadata
 ```
 
@@ -29,13 +33,20 @@ AMALGKIT handles NCBI taxonomy lookups with its built-in SQLite backend. The NCB
 
 Existing taxonomy caches created by ETE4 are supported without installing ETE4. AMALGKIT reads the ETE4 `taxa.sqlite` schema directly and reuses a colocated `taxdump.tar.gz` without modifying either file. For commands with `--download_dir`, the cache location remains `<download_dir>/ete_taxonomy`; for the default cache, AMALGKIT also detects ETE4's `~/.local/share/ete` directory. The optional ETE4 `taxa.sqlite.traverse.pkl` file is not needed by AMALGKIT.
 
+The default taxonomy cache (when no command context is supplied) is
+`$XDG_DATA_HOME/amalgkit/ncbi_taxonomy`, with `XDG_DATA_HOME` falling back to
+`~/.local/share`. A compatible native cache takes precedence over the legacy
+`ete` cache in that same data directory. CLI workflows with a download
+directory use `<download_dir>/ete_taxonomy` instead; `--download_dir` overrides
+`out_dir/downloads`.
+
 ## Core External Tools
 
 Some commands call external bioinformatics tools. Install only the tools needed for the workflow you run.
 
 | Tool | Used by | Required when |
 | --- | --- | --- |
-| [sra-tools / fasterq-dump](https://github.com/ncbi/sra-tools) | `getfastq` | required at startup for every invocation, including private-only runs; use `sra-tools >= 3` |
+| [sra-tools / fasterq-dump](https://github.com/ncbi/sra-tools) | `getfastq` | required for SRA and private-input runs; GSA-only runs use native FASTQ retrieval; use `sra-tools >= 3` |
 | [SeqKit](https://github.com/shenwei356/seqkit) | `integrate`, `getfastq` | required by `getfastq`; `integrate` can fall back to Python FASTQ statistics when SeqKit is unavailable |
 | [fastp](https://github.com/OpenGene/fastp) | `getfastq` | `--fastp yes`, which is the default |
 | [kallisto](https://github.com/pachterlab/kallisto) | `quant` | short-read quantification |
