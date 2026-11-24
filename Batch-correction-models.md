@@ -99,6 +99,9 @@ estimation only. `--sva_irw_iterations` independently controls IRW iterations
 (default 5). This changes historical runs where one B value controlled both.
 `--sva_estimation_method be` is the default; `leek` selects the other estimator,
 and `be_then_leek` explicitly permits switching when BE is unresolved.
+Dimension estimation and the initial IRW fit use an orthogonal basis of the
+protected design, so nearly collinear covariates do not become unwanted factors
+through roundoff in the normal equations.
 
 Zero or dependent candidate directions are removed, never filled with an
 arbitrary orthogonal basis. IRW reports its actual rank and completed iterations.
@@ -125,6 +128,11 @@ Poisson/NB dispersion fitting is an AMALGKIT implementation, not edgeR's empiric
 Bayes dispersion procedure. NB failure does not revert to Poisson, and a failed
 GLM does not revert to OLS/ANOVA. The log transform for exploratory correction
 still uses a pseudocount of 1.
+
+For an intercept and disjoint group indicators, the Poisson fit uses each
+group's observed total divided by its total exposure when those totals are
+positive. Other designs use the iterative Poisson fit. The Poisson likelihood
+ratio and residuals use deviance terms that avoid cancellation at high counts.
 
 Controls are explicit choices:
 

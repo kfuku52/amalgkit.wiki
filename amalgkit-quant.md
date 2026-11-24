@@ -22,6 +22,10 @@ Auto-select the backend using already prepared indices:
 amalgkit quant --out_dir ./ --threads 8
 ```
 
+`--threads` sets the total CPU budget. `quant` divides it among the eligible
+runs after filtering metadata. A single run receives the full budget, up to
+`--internal_cpu_budget`.
+
 Build missing indices from FASTA files:
 
 ```bash
@@ -72,7 +76,7 @@ Accepted FASTA suffixes include:
 Generated index suffixes depend on the selected backend:
 
 - kallisto: `.idx`
-- oarfish: `.mmi`
+- oarfish rammap: `.mmi`
 
 Shared index-build locks prevent concurrent batch jobs from building the same species/backend index. Tune waiting with:
 
@@ -93,6 +97,69 @@ Shared index-build locks prevent concurrent batch jobs from building the same sp
 Extra backend options cannot override AMALGKIT-managed inputs, output paths,
 indices, thread counts, layouts, or sequencing-technology flags.
 
+Set `--kallisto_options="--rf-stranded"` only when the protocol establishes
+that the first read is antisense to the transcript. Leave `--bias` off unless
+you have validated it on comparable libraries. On four pure ERCC libraries
+from two SEQC sites, it increased concentration and fold-change error in the
+[short-read benchmark](https://github.com/kfuku52/amalgkit/blob/master/benchmarks/results/2026-11-11/README.md#short-read-ercc-controls).
+
+### Compare placement models for ONT direct RNA
+
+Oarfish 0.11.0 supports a [truncation model](https://combine-lab.github.io/oarfish/guides/models/)
+that uses where reads land on candidate transcripts. On the two public direct
+RNA SIRV mixes, it gave closer estimates of the known isoform concentrations
+than the default score-only model and the logistic coverage model. The
+[benchmark and inputs](https://github.com/kfuku52/amalgkit/blob/master/benchmarks/results/2026-11-11/README.md)
+include an independent comparison on three SG-NEx mixed libraries and two
+simulations where the default model gave lower mean log error. Compare on
+representative libraries before choosing the model for a new protocol.
+
+To try it on an ONT direct RNA workspace with a reference FASTA and processed
+FASTQs, use a separate output workspace for each model:
+
+```bash
+amalgkit quant --out_dir ./work \
+    --quant_backend oarfish --oarfish_seq_tech ont-drna \
+    --build_index yes --clean_fastq no \
+    --oarfish_options="--coverage-model truncation"
+```
+
+Keep the reads, reference and all other options identical for the comparison.
+This option changes estimated counts. AMALGKIT records it in the run info and
+requires `--redo yes` to replace results made with other options in the same
+workspace.
+
+### Compare Oarfish mapping speed and accuracy
+
+With Oarfish 0.11.0 or newer, `--oarfish_options` can select the optional
+[Spearfish mapper](https://combine-lab.github.io/spearfish/guide/quantification/).
+Supply the same species FASTA as for index building:
+
+```bash
+amalgkit quant --out_dir ./work \
+    --quant_backend oarfish --oarfish_seq_tech ont-drna \
+    --clean_fastq no --oarfish_options="--mapper spearfish --coverage-model truncation"
+```
+
+If a matching `.sfi` is present in `--index_dir` (default `out_dir/index`),
+AMALGKIT uses it. Otherwise Oarfish builds the index in memory from the
+species FASTA. For example, with the standalone Spearfish tool installed:
+
+```bash
+mkdir -p ./work/index
+spearfish index ./work/fasta/Test_species.fa.gz -o ./work/index/Test_species.sfi
+```
+
+Use a stem matching the species, with no sequencing preset suffix. AMALGKIT
+checks the content of whichever reference is used before reusing quantification.
+It does not generate `.sfi` files with `--build_index`. Additional `--annotated`
+and `--novel` references cannot be passed through in Spearfish mode.
+
+On the mixed SG-NEx direct RNA benchmark, Spearfish was faster and had higher
+SIRV concentration error than rammap with the same truncation model. It used
+more RAM when building from FASTA and substantially less with a prebuilt
+index. Compare both mappers on representative libraries when choosing a method.
+
 ## Single-end fragment lengths
 
 For single-end kallisto, supply the mean and standard deviation (SD) of the
@@ -101,6 +168,9 @@ lengths and a fastp insert-size peak are not estimates of this mean/SD pair.
 Instrument measurements should describe the insert after accounting for adapters.
 The [kallisto manual](https://pachterlab.github.io/kallisto/manual) requires both
 parameters in single-end mode; its 200/20 example is not a universal measurement.
+In the same SEQC benchmark, parameters estimated from the original pairs
+improved concentration estimates when quantifying with only the first mate.
+This comparison does not estimate fragment lengths from single-end reads.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
